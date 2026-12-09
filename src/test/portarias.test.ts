@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isFishingPortaria, matchesPortariaSearch, portariaShortQuery, newestPortarias, officialPortariaLinks, portariaSearchQuery, PORTARIA_REFRESH_MS } from "@/lib/portarias";
+import { isFishingPortaria, isRecentPortaria, portariaAgeLabel, matchesPortariaSearch, portariaShortQuery, newestPortarias, officialPortariaLinks, portariaSearchQuery, PORTARIA_REFRESH_MS } from "@/lib/portarias";
 
 describe("Busca de portarias de pesca", () => {
   it("inclui portarias de seguro-defeso e carteira RGP independentemente da categoria regional", () => {
@@ -36,5 +36,13 @@ describe("Busca de portarias de pesca", () => {
     expect(matchesPortariaSearch("Portaria 175 define defeso dos camarões", pergunta)).toBe(false);
     expect(portariaShortQuery(pergunta)).toBe("portaria 75 defeso camarao");
     expect(isFishingPortaria("Portaria 75 sobre camarão")).toBe(true);
+  });
+  it("considera recente até 6 meses e mostra há quanto tempo foi divulgada", () => {
+    const now = Date.parse("2026-12-09T12:00:00Z");
+    expect(isRecentPortaria("2026-10-20T12:00:00Z", now)).toBe(true);
+    expect(isRecentPortaria("2026-05-01T12:00:00Z", now)).toBe(false);
+    expect(portariaAgeLabel("2026-12-09T08:00:00Z", now)).toBe("hoje");
+    expect(portariaAgeLabel("2026-10-20T12:00:00Z", now)).toBe("há 1 mês");
+    expect(portariaAgeLabel("2017-12-20T12:00:00Z", now)).toBe("há 8 anos");
   });
 });

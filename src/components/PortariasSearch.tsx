@@ -3,7 +3,7 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowUpRight, FileText, LoaderCircle, RefreshCw, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { portariasQueryOptions } from "@/lib/portarias-query";
-import { officialPortariaLinks } from "@/lib/portarias";
+import { isRecentPortaria, officialPortariaLinks, portariaAgeLabel, PORTARIA_MAX_AGE_DAYS } from "@/lib/portarias";
 
 function publicationDate(iso: string) {
   return new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short", year: "numeric", timeZone: "America/Sao_Paulo" }).format(new Date(iso));
@@ -46,7 +46,7 @@ export function PortariasSearch() {
         <Button type="submit" className="h-10" disabled={Boolean(pending) || !draft.trim()}><Search /> Buscar portaria</Button>
       </form>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <h3 className="font-semibold">{term ? `Resultados para “${term}”` : "Portarias mais recentes encontradas"}</h3>
+        <h3 className="font-semibold">{term ? `Resultados para “${term}”` : `Portarias divulgadas nos últimos ${PORTARIA_MAX_AGE_DAYS / 30} meses`}</h3>
         {term ? <Button variant="ghost" size="sm" onClick={() => { setTerm(""); setDraft(""); setExpanded(false); }}>Voltar às mais recentes</Button> : <span className="text-xs text-muted-foreground">Atualização a cada 5 min</span>}
       </div>
       <div aria-live="polite" aria-busy={Boolean(pending)}>
@@ -54,8 +54,15 @@ export function PortariasSearch() {
           <div className="mt-3 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
             {articles.slice(0, expanded ? 18 : 6).map((article) => (
               <a key={article.id} href={article.url} target="_blank" rel="noopener noreferrer" className="group min-w-0 border-t border-border py-4">
-                <div className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground"><span>{article.source}</span><time dateTime={article.publishedAt}>{publicationDate(article.publishedAt)}</time></div>
-                <h4 className="mt-2 break-words text-base font-semibold leading-snug group-hover:text-primary">{article.title}</h4>
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <time dateTime={article.publishedAt} className={`rounded-full px-2.5 py-1 font-semibold ${isRecentPortaria(article.publishedAt) ? "bg-primary/10 text-primary" : "bg-amber-100 text-amber-900"}`}>
+                    Divulgada em {publicationDate(article.publishedAt)}
+                  </time>
+                  <span className="text-muted-foreground">{portariaAgeLabel(article.publishedAt)}</span>
+                </div>
+                <p className="mt-2 text-xs text-muted-foreground">{article.source}</p>
+                <h4 className="mt-1 break-words text-base font-semibold leading-snug group-hover:text-primary">{article.title}</h4>
+                {!isRecentPortaria(article.publishedAt) && <p className="mt-2 text-xs font-medium text-amber-800">Publicação antiga: confira no Diário Oficial se ainda está valendo.</p>}
                 <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">Abrir publicação <ArrowUpRight className="size-4" /></span>
               </a>
             ))}
@@ -70,4 +77,4 @@ export function PortariasSearch() {
       <p className="mt-3 text-xs leading-relaxed text-muted-foreground">Publicações e notícias encontradas no Google Notícias. A divulgação pode ocorrer após a publicação oficial; confirme o texto e a vigência no Diário Oficial.</p>
     </section>
   );
-}
+}

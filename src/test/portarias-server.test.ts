@@ -34,4 +34,17 @@ describe("Busca online de portarias", () => {
     expect(result.articles).toEqual([]);
     expect(result.unavailable).toBe(false);
   });
+  it("sem busca esconde portarias de mais de 6 meses; com busca mostra as antigas", async () => {
+    const antiga = new Date(Date.now() - 400 * 24 * 60 * 60 * 1000).toUTCString();
+    const nova = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toUTCString();
+    const xml = `<rss><channel>
+      <item><title>Portaria 75 define defeso do camarão</title><link>https://a</link><pubDate>${antiga}</pubDate></item>
+      <item><title>Portaria do seguro-defeso do pescador</title><link>https://b</link><pubDate>${nova}</pubDate></item>
+    </channel></rss>`;
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(xml)));
+    const inicial = await fetchPortarias("");
+    expect(inicial.articles.map((a) => a.url)).toEqual(["https://b"]);
+    const busca = await fetchPortarias("75");
+    expect(busca.articles.map((a) => a.url)).toEqual(["https://a"]);
+  });
 });

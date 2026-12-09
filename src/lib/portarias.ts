@@ -1,4 +1,30 @@
 export const PORTARIA_REFRESH_MS = 5 * 60 * 1000;
+/** Na lista inicial só entram portarias divulgadas nos últimos 6 meses. Na busca, todas. */
+export const PORTARIA_MAX_AGE_DAYS = 180;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export function portariaAgeDays(publishedAt: string, nowMs: number = Date.now()): number {
+  const time = Date.parse(publishedAt);
+  if (Number.isNaN(time)) return Number.POSITIVE_INFINITY;
+  return Math.max(0, Math.floor((nowMs - time) / DAY_MS));
+}
+
+export function isRecentPortaria(publishedAt: string, nowMs: number = Date.now()): boolean {
+  return portariaAgeDays(publishedAt, nowMs) <= PORTARIA_MAX_AGE_DAYS;
+}
+
+/** Texto curto de quanto tempo faz: "hoje", "há 3 dias", "há 2 meses", "há 1 ano". */
+export function portariaAgeLabel(publishedAt: string, nowMs: number = Date.now()): string {
+  const days = portariaAgeDays(publishedAt, nowMs);
+  if (!Number.isFinite(days)) return "";
+  if (days === 0) return "hoje";
+  if (days === 1) return "ontem";
+  if (days < 30) return `há ${days} dias`;
+  const months = Math.floor(days / 30);
+  if (months < 12) return months === 1 ? "há 1 mês" : `há ${months} meses`;
+  const years = Math.floor(days / 365);
+  return years <= 1 ? "há 1 ano" : `há ${years} anos`;
+}
 
 export function normalizePortariaText(text: string): string {
   return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -77,4 +103,4 @@ export function newestPortarias<T extends { title: string; publishedAt: string }
     seen.add(key);
     return true;
   }).sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
-}
+}
