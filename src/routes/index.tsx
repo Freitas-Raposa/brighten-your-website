@@ -19,6 +19,7 @@ import { portariasQueryOptions } from "@/lib/portarias-query";
 import {
   CATEGORY_LABELS,
   CATEGORY_ORDER,
+  FALLBACK_NEWS_DAYS,
   RECENT_NEWS_DAYS,
   fishingNewsQueryOptions,
   formatPublishedDate,
@@ -97,9 +98,14 @@ function RadarDaPescaHome() {
   const [selectedCategory, setSelectedCategory] = useState<NewsCategory>("todas");
   const [searchTerm, setSearchTerm] = useState("");
 
-  const { recentArticles, archivedCount } = useMemo(() => {
+  const { recentArticles, archivedCount, usingFallback } = useMemo(() => {
     const { recent, archived } = splitRecentAndArchivedArticles(data.articles);
-    const pool = recent.length > 0 ? recent : data.articles;
+    // Sem notícias nos últimos 3 dias: mostra só as de até 15 dias (nunca as de meses atrás).
+    const fallbackCutoff = Date.now() - FALLBACK_NEWS_DAYS * 24 * 60 * 60 * 1000;
+    const usingFallback = recent.length === 0;
+    const pool = usingFallback
+      ? data.articles.filter((article) => new Date(article.publishedAt).getTime() >= fallbackCutoff)
+      : recent;
     const query = searchTerm.trim().toLowerCase();
     const filtered = pool.filter((article) => {
       const matchesCategory =
@@ -114,6 +120,7 @@ function RadarDaPescaHome() {
     return {
       recentArticles: prioritizeArticles(filtered),
       archivedCount: archived.length,
+      usingFallback,
     };
   }, [data.articles, selectedCategory, searchTerm]);
 
@@ -241,6 +248,11 @@ function RadarDaPescaHome() {
                     {CATEGORY_LABELS[featured.category]}
                   </span>
                   <span>{featured.source}</span>
+                  {featured.official && (
+                    <span className="rounded-full border border-primary/40 px-2 py-0.5 font-semibold text-primary">
+                      Fonte oficial
+                    </span>
+                  )}
                   <span>•</span>
                   <span>{formatPublishedDate(featured.publishedAt)}</span>
                 </div>
@@ -264,7 +276,7 @@ function RadarDaPescaHome() {
                     {selectedCategory === "todas" ? "Maranhão, Brasil e Mundo" : CATEGORY_LABELS[selectedCategory]}
                   </h2>
                   <span className="text-xs text-muted-foreground">
-                    Últimos {RECENT_NEWS_DAYS} dias • {recentArticles.length}{" "}
+                    {usingFallback ? `Últimos ${FALLBACK_NEWS_DAYS} dias` : `Últimos ${RECENT_NEWS_DAYS} dias`} • {recentArticles.length}{" "}
                     {recentArticles.length === 1 ? "notícia" : "notícias"}
                   </span>
                 </div>
@@ -282,6 +294,7 @@ function RadarDaPescaHome() {
                         <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
                           <span className="font-semibold text-primary">
                             {CATEGORY_LABELS[article.category]}
+                            {article.official && " • Fonte oficial"}
                           </span>
                           <span>{formatPublishedDate(article.publishedAt)}</span>
                         </div>
@@ -322,6 +335,7 @@ function RadarDaPescaHome() {
                         <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
                           <span className="font-semibold text-primary">
                             {CATEGORY_LABELS[article.category]}
+                            {article.official && " • Fonte oficial"}
                           </span>
                           <span>{formatPublishedDate(article.publishedAt)}</span>
                         </div>
@@ -403,7 +417,7 @@ function RadarDaPescaHome() {
             </a>
           </div>
           <p>
-            {data.isLive ? "Atualização automática a cada 5 min" : "Seleção de notícias"} •{" "}
+            {data.isLive ? "Atualização automática a cada 5 min" : "Busca de notícias indisponível no momento"} •{" "}
             {formatPublishedDate(data.fetchedAt)}
           </p>
         </div>

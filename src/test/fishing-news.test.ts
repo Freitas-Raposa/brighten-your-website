@@ -7,7 +7,13 @@ import {
   prioritizeArticles,
   splitRecentAndArchivedArticles,
 } from "@/lib/fishing-news";
-import { classifyCategory, RSS_FEEDS } from "@/lib/fishing-news.server";
+import {
+  classifyCategory,
+  parseRssXml,
+  RSS_FEEDS,
+  selectFreshArticles,
+  type FishingArticle,
+} from "@/lib/fishing-news.server";
 
 describe("Radar da Pesca — atualização automática, Maranhão e portarias", () => {
   it("atualiza as notícias automaticamente a cada 5 minutos", () => {
@@ -36,7 +42,7 @@ describe("Radar da Pesca — atualização automática, Maranhão e portarias", 
     ]);
   });
 
-  it("coloca notícias do Maranhão sempre em destaque antes dos outros estados", () => {
+  it("no mesmo dia, coloca notícias do Maranhão em destaque antes dos outros estados", () => {
     const ordered = prioritizeArticles([
       { id: "1", category: "esportiva", publishedAt: "2026-11-25T14:00:00.000Z" },
       { id: "2", category: "maranhao", publishedAt: "2026-11-25T10:00:00.000Z" },
@@ -68,5 +74,52 @@ describe("Radar da Pesca — atualização automática, Maranhão e portarias", 
     );
     expect(recent.map((a) => a.id)).toEqual(["hoje", "dois-dias"]);
     expect(archived.map((a) => a.id)).toEqual(["quatro-dias"]);
+  });
+
+  it("notícia velha de entrevista NÃO passa na frente de notícia nova", () => {
+    const ordered = prioritizeArticles([
+      { id: "entrevista-junho", category: "entrevistas", publishedAt: "2026-06-30T12:00:00.000Z" },
+      { id: "maranhao-ontem", category: "maranhao", publishedAt: "2026-12-08T12:00:00.000Z" },
+      { id: "mundo-hoje", category: "mundo", publishedAt: "2026-12-09T12:00:00.000Z" },
+    ]);
+    expect(ordered.map((a) => a.id)).toEqual(["mundo-hoje", "maranhao-ontem", "entrevista-junho"]);
+  });
+
+  it("todas as buscas do Google Notícias pedem só matérias recentes", () => {
+    for (const feed of RSS_FEEDS) {
+      expect(new URL(feed).searchParams.get("q")).toMatch(/when:\d+d/);
+    }
+    expect(RSS_FEEDS.some((feed) => feed.includes("gov.br"))).toBe(true);
+  });
+
+  it("descarta matérias velhas e ordena por data antes de cortar a lista", () => {
+    const now = new Date("2026-12-09T12:00:00.000Z").getTime();
+    const base = { summary: "", source: "X", url: "https://x", category: "rios" as const };
+    const items: FishingArticle[] = [
+      { ...base, id: "a", title: "Prazo da entrevista encerra em 30 de junho", publishedAt: "2026-06-30T12:00:00.000Z" },
+      { ...base, id: "b", title: "Defeso do camarão começa", publishedAt: "2026-12-01T12:00:00.000Z" },
+      { ...base, id: "c", title: "Pescadores recebem parcelas", publishedAt: "2026-12-08T12:00:00.000Z" },
+      { ...base, id: "d", title: "Pescadores recebem parcelas", publishedAt: "2026-12-08T13:00:00.000Z", official: true },
+    ];
+    const fresh = selectFreshArticles(items, now);
+    expect(fresh.map((a) => a.id)).toEqual(["d", "b"]);
+  });
+
+  it("não aceita matéria sem data e marca fonte oficial", () => {
+    const xml = `<rss><channel>
+      <item><title>Sem data - Blog</title><link>https://a</link><source url="https://blog.com">Blog</source></item>
+      <item><title>MTE paga seguro-defeso - Agência Gov</title><link>https://b</link><pubDate>Tue, 08 Dec 2026 12:00:00 GMT</pubDate><source url="https://agenciagov.ebc.com.br">Agência Gov</source></item>
+    </channel></rss>`;
+    const parsed = parseRssXml(xml);
+    expect(parsed).toHaveLength(1);
+    expect(parsed[0]?.official).toBe(true);
+    expect(parsed[0]?.title).toBe("MTE paga seguro-defeso");
+  });
+
+  it("não confunde palavras parecidas na classificação", () => {
+    expect(classifyCategory("Feira de março reúne artesãos")).toBe("rios");
+    expect(classifyCategory("Leilão de barcos apreendidos")).not.toBe("legislacao");
+    expect(classifyCategory("Prefeitura faz fiscalização de feira")).toBe("legislacao");
+    expect(classifyCategory("Pesca no mar aberto")).toBe("mar");
   });
 });

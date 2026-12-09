@@ -1,4 +1,9 @@
-import { prioritizeArticles, type NewsCategory } from "./fishing-news";
+import {
+  MAX_NEWS_AGE_DAYS,
+  isOfficialSource,
+  sortNewestFirst,
+  type NewsCategory,
+} from "./fishing-news";
 
 export type { NewsCategory };
 
@@ -10,6 +15,10 @@ export interface FishingArticle {
   url: string;
   publishedAt: string;
   category: Exclude<NewsCategory, "todas">;
+  /** Endereço do site que publicou (vem da tag <source url="..."> do Google Notícias). */
+  sourceUrl?: string | undefined;
+  /** true quando a matéria é de órgão público (gov.br, leg.br, Agência Gov...). */
+  official?: boolean;
 }
 
 export interface FishingNewsResponse {
@@ -18,7 +27,7 @@ export interface FishingNewsResponse {
   isLive: boolean;
 }
 
-export const RSS_FEEDS = [
+const BASE_FEEDS = [
   "https://news.google.com/rss/search?q=pesca+OR+pescadores+Maranh%C3%A3o&hl=pt-BR&gl=BR&ceid=BR:pt-419",
   "https://news.google.com/rss/search?q=defeso+OR+seguro-defeso+Maranh%C3%A3o&hl=pt-BR&gl=BR&ceid=BR:pt-419",
   "https://news.google.com/rss/search?q=pesca+%22S%C3%A3o+Lu%C3%ADs%22+OR+Raposa+OR+Alc%C3%A2ntara+OR+Tut%C3%B3ia+OR+%22Baixada+Maranhense%22&hl=pt-BR&gl=BR&ceid=BR:pt-419",
@@ -43,7 +52,27 @@ export const RSS_FEEDS = [
   "https://news.google.com/rss/search?q=pesca+artesanal+Bahia+OR+Cear%C3%A1+OR+Pernambuco+OR+Nordeste&hl=pt-BR&gl=BR&ceid=BR:pt-419",
   "https://news.google.com/rss/search?q=pesca+Pantanal+OR+%22Mato+Grosso%22+OR+dourado+OR+pintado&hl=pt-BR&gl=BR&ceid=BR:pt-419",
   "https://news.google.com/rss/search?q=pesca+%22Santa+Catarina%22+OR+%22Rio+Grande+do+Sul%22+OR+sardinha+OR+Sul&hl=pt-BR&gl=BR&ceid=BR:pt-419",
+  // Fontes oficiais: só sites de governo, Congresso e Agência Gov
+  "https://news.google.com/rss/search?q=pesca+OR+pescador+OR+pescadores+OR+defeso+site%3Agov.br&hl=pt-BR&gl=BR&ceid=BR:pt-419",
+  "https://news.google.com/rss/search?q=%22seguro-defeso%22+OR+%22pescador+artesanal%22+site%3Agov.br&hl=pt-BR&gl=BR&ceid=BR:pt-419",
+  "https://news.google.com/rss/search?q=pesca+OR+pescador+OR+defeso+site%3Aagenciagov.ebc.com.br&hl=pt-BR&gl=BR&ceid=BR:pt-419",
+  "https://news.google.com/rss/search?q=pesca+OR+pescador+OR+defeso+site%3Aleg.br&hl=pt-BR&gl=BR&ceid=BR:pt-419",
 ];
+
+/**
+ * O Google Notícias ordena a busca por relevância e devolve matérias de meses
+ * atrás. O operador "when:" limita a busca aos últimos dias.
+ */
+export const RSS_RECENCY = "when:14d";
+
+export function withRecency(feedUrl: string): string {
+  const url = new URL(feedUrl);
+  const q = url.searchParams.get("q") ?? "";
+  if (!/\bwhen:\d+[hdmy]\b/.test(q)) url.searchParams.set("q", `${q} ${RSS_RECENCY}`.trim());
+  return url.toString();
+}
+
+export const RSS_FEEDS = BASE_FEEDS.map(withRecency);
 
 function decodeEntities(text: string): string {
   return text
@@ -64,140 +93,83 @@ function extractTag(block: string, tag: string): string {
   return match?.[1] ? decodeEntities(match[1]) : "";
 }
 
+function normalizeText(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+/** Procura palavras/expressões inteiras (sem acento). "mar" não casa com "março" nem "marca". */
+function hasAny(text: string, terms: string[]): boolean {
+  return terms.some((term) => {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "[\\s-]+");
+    return new RegExp(`(^|[^a-z0-9])${escaped}($|[^a-z0-9])`).test(text);
+  });
+}
+
 export function classifyCategory(text: string): Exclude<NewsCategory, "todas"> {
-  const lower = text.toLowerCase();
+  const t = normalizeText(text);
+  const defesoOuPescador = hasAny(t, ["defeso", "seguro defeso", "pescador", "pescadores", "pescadora", "pescadoras", "rgp", "emprega brasil"]);
+  if (hasAny(t, ["entrevista", "entrevistas"]) && defesoOuPescador) return "entrevistas";
+  if (hasAny(t, ["agendamento", "convocacao", "convocados", "mutirao"]) && defesoOuPescador) return "entrevistas";
   if (
-    lower.includes("entrevista") &&
-    (lower.includes("defeso") ||
-      lower.includes("pescador") ||
-      lower.includes("seguro-defeso") ||
-      lower.includes("rgp") ||
-      lower.includes("emprega brasil"))
-  ) {
-    return "entrevistas";
-  }
-  if (
-    (lower.includes("agendamento") ||
-      lower.includes("convocação") ||
-      lower.includes("convocacao") ||
-      lower.includes("mutirão") ||
-      lower.includes("mutirao")) &&
-    (lower.includes("defeso") || lower.includes("pescador"))
-  ) {
-    return "entrevistas";
-  }
-  if (
-    lower.includes("piscicultura") ||
-    lower.includes("psicultura") ||
-    lower.includes("aquicultura") ||
-    lower.includes("tanque-rede") ||
-    lower.includes("tanque de peixe") ||
-    lower.includes("criação de peixe") ||
-    lower.includes("criacao de peixe") ||
-    lower.includes("tilápia") ||
-    lower.includes("tilapia") ||
-    lower.includes("tambaqui") ||
-    lower.includes("alevino")
+    hasAny(t, [
+      "piscicultura", "psicultura", "aquicultura", "tanque rede", "tanques rede", "tanque de peixe",
+      "criacao de peixe", "criacao de peixes", "tilapia", "tambaqui", "alevino", "alevinos",
+    ])
   ) {
     return "piscicultura";
   }
   if (
-    lower.includes("maranhão") ||
-    lower.includes("maranhao") ||
-    lower.includes("maranhense") ||
-    lower.includes("são luís") ||
-    lower.includes("sao luis") ||
-    lower.includes("ilha do maranhão") ||
-    lower.includes("raposa") ||
-    lower.includes("alcântara") ||
-    lower.includes("alcantara") ||
-    lower.includes("tutóia") ||
-    lower.includes("tutoia") ||
-    lower.includes("barreirinhas") ||
-    lower.includes("baixada maranhense") ||
-    lower.includes("cururupu") ||
-    lower.includes("carutapera")
+    hasAny(t, [
+      "maranhao", "maranhense", "maranhenses", "sao luis", "raposa", "alcantara", "tutoia",
+      "barreirinhas", "baixada maranhense", "cururupu", "carutapera", "pinheiro", "viana",
+      "humberto de campos", "primeira cruz", "apicum acu", "bacuri", "guimaraes",
+    ])
   ) {
     return "maranhao";
   }
   if (
-    lower.includes("câmara dos deputados") ||
-    lower.includes("camara dos deputados") ||
-    lower.includes("senado federal") ||
-    lower.includes("congresso nacional") ||
-    lower.includes("projeto de lei") ||
-    lower.includes("tramitação") ||
-    lower.includes("tramitacao") ||
-    lower.includes("deputado") ||
-    lower.includes("senador")
+    hasAny(t, [
+      "camara dos deputados", "senado federal", "congresso nacional", "projeto de lei", "tramitacao",
+      "deputado", "deputada", "deputados", "senador", "senadora", "senadores",
+    ])
   ) {
     return "congresso";
   }
   if (
-    lower.includes("seguro-defeso") ||
-    lower.includes("seguro defeso") ||
-    lower.includes("pesqbrasil") ||
-    lower.includes("carteira de pescador") ||
-    lower.includes("carteira do pescador") ||
-    lower.includes("reativação") ||
-    lower.includes("reativacao") ||
-    lower.includes("suspensão") ||
-    lower.includes("suspensao") ||
-    lower.includes("rgp") ||
-    lower.includes("inss")
+    hasAny(t, [
+      "seguro defeso", "pesqbrasil", "carteira de pescador", "carteira do pescador", "reativacao",
+      "rgp", "inss", "seguro desemprego do pescador",
+    ])
   ) {
     return "seguro_defeso";
   }
   if (
-    lower.includes("portaria") ||
-    lower.includes("instrução normativa") ||
-    lower.includes("instrucao normativa") ||
-    lower.includes("decreto") ||
-    lower.includes("diário oficial") ||
-    lower.includes("diario oficial") ||
-    lower.includes("ministério da pesca") ||
-    lower.includes("ministerio da pesca") ||
-    lower.includes("defeso") ||
-    lower.includes("piracema") ||
-    lower.includes("ibama") ||
-    lower.includes("lei") ||
-    lower.includes("licença") ||
-    lower.includes("fiscalização") ||
-    lower.includes("proibida")
+    hasAny(t, [
+      "portaria", "portarias", "instrucao normativa", "decreto", "diario oficial", "ministerio da pesca",
+      "mpa", "defeso", "piracema", "ibama", "lei", "leis", "licenca", "fiscalizacao", "proibida", "proibicao",
+      "cota", "cotas",
+    ])
   ) {
     return "legislacao";
   }
   if (
-    lower.includes("mar") ||
-    lower.includes("litoral") ||
-    lower.includes("oceano") ||
-    lower.includes("praia") ||
-    lower.includes("costa") ||
-    lower.includes("robalo") ||
-    lower.includes("atum") ||
-    lower.includes("alto-mar")
+    hasAny(t, [
+      "mar", "litoral", "oceano", "oceanos", "praia", "costa", "costeira", "robalo", "atum", "alto mar",
+      "lagosta", "camarao", "pargo", "tainha", "sardinha",
+    ])
   ) {
     return "mar";
   }
-  if (
-    lower.includes("torneio") ||
-    lower.includes("campeonato") ||
-    lower.includes("esportiva") ||
-    lower.includes("pesque e solte") ||
-    lower.includes("isca") ||
-    lower.includes("recorde")
-  ) {
+  if (hasAny(t, ["torneio", "campeonato", "esportiva", "pesque e solte", "isca", "iscas", "recorde"])) {
     return "esportiva";
   }
   if (
-    lower.includes("mundial") ||
-    lower.includes("internacional") ||
-    lower.includes("fao") ||
-    lower.includes("europa") ||
-    lower.includes("eua") ||
-    lower.includes("china") ||
-    lower.includes("exterior") ||
-    lower.includes("mundo")
+    hasAny(t, [
+      "mundial", "internacional", "fao", "europa", "eua", "estados unidos", "china", "exterior", "mundo",
+    ])
   ) {
     return "mundo";
   }
@@ -205,6 +177,8 @@ export function classifyCategory(text: string): Exclude<NewsCategory, "todas"> {
 }
 
 export function parseRssXml(xml: string, options: { requireValidDate?: boolean } = {}): FishingArticle[] {
+  // Sem data confiável a matéria não entra (antes ela aparecia como "agora mesmo").
+  const requireValidDate = options.requireValidDate ?? true;
   const items: FishingArticle[] = [];
   const itemMatches = xml.matchAll(/<item>([\s\S]*?)<\/item>/gi);
 
@@ -215,6 +189,7 @@ export function parseRssXml(xml: string, options: { requireValidDate?: boolean }
     const pubDate = extractTag(block, "pubDate");
     const sourceTag = extractTag(block, "source");
     const rawDesc = extractTag(block, "description");
+    const sourceUrl = block.match(/<source[^>]*\burl="([^"]+)"/i)?.[1]?.replace(/&amp;/g, "&");
 
     if (!rawTitle || !link) continue;
 
@@ -232,11 +207,10 @@ export function parseRssXml(xml: string, options: { requireValidDate?: boolean }
         ? rawDesc.slice(0, 180)
         : `Matéria publicada por ${source}. Clique para ler a cobertura completa na fonte original.`;
 
-    const parsedDate = pubDate ? new Date(pubDate) : new Date();
-    if (options.requireValidDate && (!pubDate || Number.isNaN(parsedDate.getTime()))) continue;
-    const publishedAt = Number.isNaN(parsedDate.getTime())
-      ? new Date().toISOString()
-      : parsedDate.toISOString();
+    const parsedDate = pubDate ? new Date(pubDate) : new Date(Number.NaN);
+    const validDate = !Number.isNaN(parsedDate.getTime());
+    if (requireValidDate && !validDate) continue;
+    const publishedAt = validDate ? parsedDate.toISOString() : new Date().toISOString();
 
     items.push({
       id: `${link}-${title}`.slice(0, 120),
@@ -246,92 +220,47 @@ export function parseRssXml(xml: string, options: { requireValidDate?: boolean }
       url: link,
       publishedAt,
       category: classifyCategory(`${title} ${cleanSummary}`),
+      sourceUrl,
+      official: isOfficialSource(sourceUrl, source),
     });
   }
 
   return items;
 }
 
-const FALLBACK_ARTICLES: FishingArticle[] = [
-  {
-    id: "fallback-5",
-    title: "Defeso no Maranhão: veja as regras e as espécies protegidas no litoral e nos rios",
-    summary: "Período de proteção à reprodução dos peixes traz restrições à pesca e seguro-defeso para pescadores artesanais.",
-    source: "Radar da Pesca",
-    url: "https://news.google.com/search?q=defeso+Maranh%C3%A3o+pescadores&hl=pt-BR&gl=BR",
-    publishedAt: new Date(Date.now() - 1 * 3600 * 1000).toISOString(),
-    category: "maranhao",
-  },
-  {
-    id: "fallback-6",
-    title: "Pescadores do Maranhão acompanham calendário do seguro-defeso e fiscalização no litoral",
-    summary: "Comunidades pesqueiras de São Luís, Raposa, Alcântara e região dos Lençóis se organizam para o período de defeso.",
-    source: "Radar da Pesca",
-    url: "https://news.google.com/search?q=pesca+Maranh%C3%A3o&hl=pt-BR&gl=BR",
-    publishedAt: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
-    category: "maranhao",
-  },
-  {
-    id: "fallback-7",
-    title: "Projetos de lei sobre pesca artesanal avançam na Câmara dos Deputados e no Senado",
-    summary: "Propostas em tramitação no Congresso tratam de apoio ao pescador artesanal, seguro-defeso e registro profissional.",
-    source: "Radar da Pesca",
-    url: "https://www.camara.leg.br/busca-portal?contextoBusca=BuscaProposicoes&pagina=1&order=relevancia&abaEspecifica=true&q=pesca+artesanal",
-    publishedAt: new Date(Date.now() - 3 * 3600 * 1000).toISOString(),
-    category: "congresso",
-  },
-  {
-    id: "fallback-8",
-    title: "Seguro-Defeso e RGP: como consultar suspensão e pedir reativação da carteira de pescador",
-    summary: "Veja os requisitos do INSS e do PesqBrasil para manter a documentação regularizada antes do início do defeso.",
-    source: "Radar da Pesca",
-    url: "https://www.gov.br/mpa/pt-br/assuntos/pesca/registro-geral-da-atividade-pesqueira-rgp",
-    publishedAt: new Date(Date.now() - 4 * 3600 * 1000).toISOString(),
-    category: "seguro_defeso",
-  },
-  {
-    id: "fallback-1",
-    title: "Temporada de pesca esportiva movimenta rios do Pantanal e da Amazônia",
-    summary: "Pousadas e guias registram aumento na procura pelo pesque e solte de tucunarés e dourados.",
-    source: "Radar da Pesca",
-    url: "https://news.google.com/search?q=pesca+esportiva+Brasil&hl=pt-BR&gl=BR",
-    publishedAt: new Date(Date.now() - 5 * 3600 * 1000).toISOString(),
-    category: "esportiva",
-  },
-  {
-    id: "fallback-2",
-    title: "Confira o calendário atualizado do período de defeso nas principais bacias do país",
-    summary: "Regras de proteção à reprodução dos peixes definem espécies liberadas e equipamentos permitidos.",
-    source: "Radar da Pesca",
-    url: "https://news.google.com/search?q=periodo+defeso+pesca+Brasil&hl=pt-BR&gl=BR",
-    publishedAt: new Date(Date.now() - 6 * 3600 * 1000).toISOString(),
-    category: "legislacao",
-  },
-  {
-    id: "fallback-3",
-    title: "Robalos e garoupas: condições de maré favorecem a pesca embarcada no litoral",
-    summary: "Pescadores de costa aproveitam águas mais limpas e ventos moderados neste fim de semana.",
-    source: "Radar da Pesca",
-    url: "https://news.google.com/search?q=pesca+litoral+robalo+Brasil&hl=pt-BR&gl=BR",
-    publishedAt: new Date(Date.now() - 9 * 3600 * 1000).toISOString(),
-    category: "mar",
-  },
-  {
-    id: "fallback-9",
-    title: "Relatório da FAO destaca crescimento sustentável da pesca artesanal no Brasil e no mundo",
-    summary: "Organização aponta o papel das comunidades costeiras na segurança alimentar e no manejo dos oceanos.",
-    source: "Radar da Pesca",
-    url: "https://news.google.com/search?q=pesca+mundial+FAO&hl=pt-BR&gl=BR",
-    publishedAt: new Date(Date.now() - 14 * 3600 * 1000).toISOString(),
-    category: "mundo",
-  },
-];
+/** Chave para não repetir a mesma matéria vinda de buscas diferentes. */
+export function dedupeKey(title: string): string {
+  return normalizeText(title).replace(/[^a-z0-9]/g, "").slice(0, 70);
+}
+
+export function selectFreshArticles(
+  articles: FishingArticle[],
+  nowMs: number = Date.now(),
+): FishingArticle[] {
+  const oldest = nowMs - MAX_NEWS_AGE_DAYS * 24 * 60 * 60 * 1000;
+  const future = nowMs + 6 * 60 * 60 * 1000; // tolera pequenas diferenças de fuso
+  const byKey = new Map<string, FishingArticle>();
+
+  for (const article of articles) {
+    const time = new Date(article.publishedAt).getTime();
+    if (Number.isNaN(time) || time < oldest || time > future) continue;
+    const key = dedupeKey(article.title);
+    if (!key) continue;
+    const existing = byKey.get(key);
+    // Se a mesma matéria vier de duas fontes, fica a oficial.
+    if (!existing || (article.official && !existing.official)) byKey.set(key, article);
+  }
+
+  // Ordena por DATA antes de cortar: assim nunca sobra notícia velha no lugar de nova.
+  return sortNewestFirst([...byKey.values()]);
+}
 
 export async function fetchFishingNews(): Promise<FishingNewsResponse> {
   const results = await Promise.allSettled(
     RSS_FEEDS.map(async (feedUrl) => {
       const response = await fetch(feedUrl, {
         cache: "no-store",
+        signal: AbortSignal.timeout(12000),
         headers: {
           "User-Agent": "RadarDaPesca/1.0 (+https://radardapesca.aquadastro.online)",
           Accept: "application/rss+xml, application/xml, text/xml",
@@ -345,32 +274,13 @@ export async function fetchFishingNews(): Promise<FishingNewsResponse> {
     }),
   );
 
-  const seen = new Set<string>();
-  const merged: FishingArticle[] = [];
+  const all = results.flatMap((result) => (result.status === "fulfilled" ? result.value : []));
+  const fresh = selectFreshArticles(all);
 
-  for (const result of results) {
-    if (result.status !== "fulfilled") continue;
-    for (const article of result.value) {
-      const key = article.title.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 60);
-      if (!key || seen.has(key)) continue;
-      seen.add(key);
-      merged.push(article);
-    }
-  }
-
-  const prioritized = prioritizeArticles(merged);
-
-  if (prioritized.length === 0) {
-    return {
-      articles: prioritizeArticles(FALLBACK_ARTICLES),
-      fetchedAt: new Date().toISOString(),
-      isLive: false,
-    };
-  }
-
+  // Nada de notícia inventada: se a busca falhar, a página mostra que está sem notícias.
   return {
-    articles: prioritized.slice(0, 60),
+    articles: fresh.slice(0, 120),
     fetchedAt: new Date().toISOString(),
-    isLive: true,
+    isLive: results.some((result) => result.status === "fulfilled"),
   };
 }

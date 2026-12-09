@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isFishingPortaria, matchesPortariaSearch, newestPortarias, officialPortariaLinks, portariaSearchQuery, PORTARIA_REFRESH_MS } from "@/lib/portarias";
+import { isFishingPortaria, matchesPortariaSearch, portariaShortQuery, newestPortarias, officialPortariaLinks, portariaSearchQuery, PORTARIA_REFRESH_MS } from "@/lib/portarias";
 
 describe("Busca de portarias de pesca", () => {
   it("inclui portarias de seguro-defeso e carteira RGP independentemente da categoria regional", () => {
@@ -29,5 +29,12 @@ describe("Busca de portarias de pesca", () => {
     expect(matchesPortariaSearch("Portaria 1330 de 2025 sobre RGP", "133 de 2025")).toBe(false);
     expect(matchesPortariaSearch("Portaria autoriza pesca de lula", "RGP")).toBe(false);
     expect(matchesPortariaSearch("Portaria de seguro-defeso", "seguro defeso")).toBe(true);
+  });
+  it("acha a portaria pelo número mesmo sem todas as palavras da pergunta", () => {
+    const pergunta = "periodo do seguro defeso do camarao portaria 75";
+    expect(matchesPortariaSearch("Portaria Interministerial nº 75 define defeso dos camarões no Norte", pergunta)).toBe(true);
+    expect(matchesPortariaSearch("Portaria 175 define defeso dos camarões", pergunta)).toBe(false);
+    expect(portariaShortQuery(pergunta)).toBe("portaria 75 defeso camarao");
+    expect(isFishingPortaria("Portaria 75 sobre camarão")).toBe(true);
   });
 });

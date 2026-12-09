@@ -42,6 +42,23 @@ export const CATEGORY_ORDER: NewsCategory[] = [
   "mundo",
 ];
 
+/** Dia (no fuso de Brasília) em que a matéria foi publicada, ex.: "2026-12-09". */
+export function publishedDayKey(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}
+
+/**
+ * Ordena da mais nova para a mais antiga. Entrevistas do Defeso e Maranhão
+ * ganham destaque só entre as matérias do MESMO dia — uma notícia antiga
+ * nunca passa na frente de uma notícia nova.
+ */
 export function prioritizeArticles<T extends { category: string; publishedAt: string }>(
   articles: T[],
 ): T[] {
@@ -51,14 +68,57 @@ export function prioritizeArticles<T extends { category: string; publishedAt: st
     return 2;
   };
   return [...articles].sort((a, b) => {
+    const dayA = publishedDayKey(a.publishedAt);
+    const dayB = publishedDayKey(b.publishedAt);
+    if (dayA !== dayB) return dayA < dayB ? 1 : -1;
     const rankDiff = rank(a.category) - rank(b.category);
     if (rankDiff !== 0) return rankDiff;
     return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
   });
 }
 
+/** Ordem pura por data, da mais nova para a mais antiga. */
+export function sortNewestFirst<T extends { publishedAt: string }>(articles: T[]): T[] {
+  return [...articles].sort(
+    (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
+  );
+}
+
 export const AUTO_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 export const RECENT_NEWS_DAYS = 3;
+/** Matérias mais velhas que isso não entram no site (nem no arquivo). */
+export const MAX_NEWS_AGE_DAYS = 45;
+/** Quando não há nada nos últimos 3 dias, a capa mostra as de até 15 dias. */
+export const FALLBACK_NEWS_DAYS = 15;
+
+/** Domínios de órgãos públicos: governo federal, estados, Congresso, Diário Oficial. */
+export function isOfficialSource(sourceUrl: string | undefined, sourceName = ""): boolean {
+  if (sourceUrl) {
+    try {
+      const host = new URL(sourceUrl).hostname.toLowerCase();
+      if (
+        host.endsWith(".gov.br") ||
+        host === "gov.br" ||
+        host.endsWith(".leg.br") ||
+        host.endsWith(".jus.br") ||
+        host.endsWith(".mp.br") ||
+        host === "agenciagov.ebc.com.br" ||
+        host === "agenciabrasil.ebc.com.br"
+      ) {
+        return true;
+      }
+    } catch {
+      // url inválida: segue para o nome
+    }
+  }
+  const name = sourceName
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+  return /^(agencia gov|agencia brasil|gov\.br|ministerio d[aoe]s? |camara dos deputados|senado federal|agencia senado|agencia camara|diario oficial|ibama|icmbio|inss|governo d[oe] )/.test(
+    name,
+  );
+}
 
 export function splitRecentAndArchivedArticles<T extends { publishedAt: string }>(
   articles: T[],

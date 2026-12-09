@@ -1,9 +1,10 @@
 import { parseRssXml } from "./fishing-news.server";
-import { matchesPortariaSearch, newestPortarias, portariaSearchQuery } from "./portarias";
+import { matchesPortariaSearch, newestPortarias, portariaSearchQuery, portariaShortQuery } from "./portarias";
 
 export async function fetchPortarias(term: string) {
+  const shortQuery = portariaShortQuery(term);
   const queries = term.trim()
-    ? [portariaSearchQuery(term)]
+    ? [portariaSearchQuery(term), ...(shortQuery ? [shortQuery] : [])]
     : [
         'portaria pesca',
         'portaria seguro-defeso',
