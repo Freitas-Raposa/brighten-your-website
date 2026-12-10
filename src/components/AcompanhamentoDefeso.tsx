@@ -115,14 +115,39 @@ function CiclosEntrevista({ city }: { city?: string }) {
       )}
       {CICLOS_ENTREVISTA.filter((c) => c.ciclo !== CICLO_ATUAL).map((c) => (
         <div key={c.ciclo} className="mt-3 border-t border-border pt-3 text-sm">
-          <p className="font-semibold">Ciclo anterior {c.ciclo} (já encerrado)</p>
-          <p className="text-muted-foreground">Início: {c.inicio} · Fim: {c.fim}</p>
+          <p className="text-base font-bold">Ciclo {c.ciclo} (já encerrado)</p>
+          <p className="font-semibold text-foreground">Início: {c.inicio} · Fim: {c.fim}</p>
           <p className="text-muted-foreground">{c.resumo}</p>
-          {!c.municipiosMA && (
-            <p className="text-xs text-muted-foreground">O MTE não publicou a lista dos municípios do Maranhão deste ciclo.</p>
+          {c.municipiosMA ? (
+            <>
+              {city && (
+                <p className={`mt-2 rounded-md px-3 py-2 text-sm font-semibold ${c.municipiosMA.includes(city) ? "bg-primary/10 text-primary" : "bg-secondary text-foreground"}`}>
+                  {c.municipiosMA.includes(city)
+                    ? `${city} estava no ciclo ${c.ciclo}.`
+                    : `${city} não está na lista do ciclo ${c.ciclo}.`}
+                </p>
+              )}
+              <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
+                {c.municipiosMA.map((m) => (
+                  <span key={m} className={`rounded-full px-2 py-0.5 ${m === city ? "bg-primary font-semibold text-primary-foreground" : "bg-secondary"}`}>{m}</span>
+                ))}
+              </div>
+              {c.municipiosFonte && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {c.municipiosFonte}{" "}
+                  {c.municipiosFonteUrl && (
+                    <a href={c.municipiosFonteUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">
+                      Ver lista oficial (Fundacentro)
+                    </a>
+                  )}
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="text-xs text-muted-foreground">O órgão não publicou a lista dos municípios do Maranhão deste ciclo.</p>
           )}
-          <a href={c.fonte} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
-            Fonte oficial (MTE) <ArrowUpRight className="size-3.5" />
+          <a href={c.fonte} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
+            Balanço oficial do ciclo (MTE) <ArrowUpRight className="size-3.5" />
           </a>
         </div>
       ))}

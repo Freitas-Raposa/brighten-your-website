@@ -482,6 +482,9 @@ export interface CicloEntrevista {
   fim: string;
   resumo: string;
   municipiosMA: string[] | null;
+  /** De qual documento oficial vem a lista de municípios do MA. */
+  municipiosFonte?: string;
+  municipiosFonteUrl?: string;
   fonte: string;
 }
 
@@ -493,8 +496,18 @@ export const CICLOS_ENTREVISTA: CicloEntrevista[] = [
     ciclo: "2025/2026",
     inicio: "01/12/2025 (no Maranhão)",
     fim: "30/06/2026",
-    resumo: "132 municípios no Pará, Amazonas, Bahia, Maranhão e Piauí (MTE e Fundacentro).",
-    municipiosMA: null,
+    resumo:
+      "132 municípios no Pará, Amazonas, Bahia, Maranhão e Piauí. No Maranhão, o MTE informou 26 municípios atendidos e 128 agentes.",
+    municipiosMA: [
+      "Anajatuba", "Araioses", "Bacabal", "Bom Jardim", "Icatu", "Magalhães de Almeida", "Matinha", "Paço do Lumiar",
+      "Pedro do Rosário", "Pindaré-Mirim", "Pinheiro", "Pio XII", "Raposa", "Rosário", "Santa Helena",
+      "Santa Luzia do Paruá", "Santa Quitéria do Maranhão", "Santa Inês", "São Bernardo", "São José de Ribamar",
+      "São João Batista", "São Luís", "Tutóia", "Urbano Santos", "Viana", "Zé Doca",
+    ],
+    municipiosFonte:
+      "Os 26 municípios do Maranhão do programa da Fundacentro neste ciclo (Informação nº 37/2025, dez/2025) — mesmo número de municípios atendidos no MA informado pelo MTE.",
+    municipiosFonteUrl:
+      "https://www.gov.br/fundacentro/pt-br/comunicacao/noticias/noticias/2025/dezembro/programa-trabalho-saudavel-e-seguro-na-pesca-artesanal-abre-inscricoes-para-cadastro-de-reserva",
     fonte:
       "https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo/2026/junho/seguro-defeso-prazo-para-participacao-nas-entrevistas-termina-em-30-de-junho",
   },
@@ -502,4 +515,9 @@ export const CICLOS_ENTREVISTA: CicloEntrevista[] = [
 
 export function cicloAtualPublicado(): CicloEntrevista | null {
   return CICLOS_ENTREVISTA.find((c) => c.ciclo === CICLO_ATUAL) ?? null;
+}
+
+/** Ciclos em que a cidade aparece na lista oficial de municípios do MA. */
+export function ciclosDaCidade(city: string): CicloEntrevista[] {
+  return CICLOS_ENTREVISTA.filter((c) => c.municipiosMA?.includes(city));
 }

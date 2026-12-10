@@ -3,6 +3,7 @@ import {
   MUNICIPIOS_MA,
   PUBLICACOES_OFICIAIS,
   CICLO_ATUAL,
+  ciclosDaCidade,
   cicloAtualPublicado,
   cidadesCitadasMA,
   publicacoesDaCidade,
@@ -112,5 +113,13 @@ describe("Acompanhe o Seguro-Defeso", () => {
     expect(CICLO_ATUAL).toBe("2026/2027");
     // Ainda não saiu publicação oficial do ciclo 2026/2027.
     expect(cicloAtualPublicado()).toBeNull();
+  });
+
+  it("ciclo 2025/2026: 26 municípios do MA, com Raposa", () => {
+    const ciclo = ciclosDaCidade("Raposa")[0];
+    expect(ciclo?.ciclo).toBe("2025/2026");
+    expect(ciclo?.municipiosMA).toHaveLength(26);
+    for (const m of ciclo?.municipiosMA ?? []) expect(MUNICIPIOS_MA).toContain(m);
+    expect(ciclosDaCidade("Alcântara")).toHaveLength(0);
   });
 });
