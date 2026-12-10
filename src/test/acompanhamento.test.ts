@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   MUNICIPIOS_MA,
   PUBLICACOES_OFICIAIS,
+  CICLO_ATUAL,
+  cicloAtualPublicado,
   cidadesCitadasMA,
   publicacoesDaCidade,
   REFERENCIAS,
@@ -101,5 +103,14 @@ describe("Acompanhe o Seguro-Defeso", () => {
   it("aceita notícia oficial de edital da Fundacentro na aba de entrevistas", () => {
     expect(matchesTopic("entrevistas", "Fundacentro publica edital para agentes da pesca artesanal")).toBe(true);
     expect(matchesTopic("entrevistas", "MPA lança edital de cultura")).toBe(false);
+  });
+
+  it("deixa claro o ano: Edital 8/2026 não é a lista de entrevistas de 2027", () => {
+    expect(PUBLICACOES_OFICIAIS[0]?.naoE).toContain("NÃO");
+    expect(PUBLICACOES_OFICIAIS[0]?.naoE).toContain("2027");
+    expect(PUBLICACOES_OFICIAIS[0]?.referencia).toContain("2026");
+    expect(CICLO_ATUAL).toBe("2026/2027");
+    // Ainda não saiu publicação oficial do ciclo 2026/2027.
+    expect(cicloAtualPublicado()).toBeNull();
   });
 });

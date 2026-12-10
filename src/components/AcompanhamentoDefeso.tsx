@@ -6,6 +6,9 @@ import {
   LINKS_OFICIAIS,
   MUNICIPIOS_MA,
   PUBLICACOES_OFICIAIS,
+  CICLOS_ENTREVISTA,
+  CICLO_ATUAL,
+  cicloAtualPublicado,
   cidadesCitadasMA,
   publicacoesDaCidade,
   type PublicacaoOficial,
@@ -78,13 +81,64 @@ function CidadesCitadas({ text }: { text: string }) {
   );
 }
 
+function CiclosEntrevista({ city }: { city?: string }) {
+  const atual = cicloAtualPublicado();
+  return (
+    <div className="rounded-xl border border-border bg-background p-4">
+      <h4 className="font-bold text-foreground">Entrevistas do Seguro-Defeso por ano (lista oficial do MTE)</h4>
+      {atual ? (
+        <div className="mt-3 rounded-lg border-2 border-primary bg-primary/5 p-3">
+          <p className="text-lg font-bold text-primary">Ciclo {atual.ciclo}</p>
+          <p className="text-sm font-semibold">Início: {atual.inicio} · Fim: {atual.fim}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{atual.resumo}</p>
+          {atual.municipiosMA && (
+            <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
+              {atual.municipiosMA.map((m) => (
+                <span key={m} className={`rounded-full px-2 py-0.5 ${m === city ? "bg-primary font-semibold text-primary-foreground" : "bg-secondary"}`}>{m}</span>
+              ))}
+            </div>
+          )}
+          <a href={atual.fonte} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
+            Ver publicação oficial <ArrowUpRight className="size-3.5" />
+          </a>
+        </div>
+      ) : (
+        <div className="mt-3 rounded-lg border-2 border-dashed border-primary/50 p-3">
+          <p className="text-lg font-bold text-primary">Ciclo {CICLO_ATUAL}</p>
+          <p className="text-sm font-semibold text-foreground">
+            Ainda não há publicação oficial com as cidades, o início e o fim das entrevistas.
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Quando o MTE ou a Fundacentro publicarem, a lista aparece aqui com o ano, a data de início e a de fim.
+          </p>
+        </div>
+      )}
+      {CICLOS_ENTREVISTA.filter((c) => c.ciclo !== CICLO_ATUAL).map((c) => (
+        <div key={c.ciclo} className="mt-3 border-t border-border pt-3 text-sm">
+          <p className="font-semibold">Ciclo anterior {c.ciclo} (já encerrado)</p>
+          <p className="text-muted-foreground">Início: {c.inicio} · Fim: {c.fim}</p>
+          <p className="text-muted-foreground">{c.resumo}</p>
+          {!c.municipiosMA && (
+            <p className="text-xs text-muted-foreground">O MTE não publicou a lista dos municípios do Maranhão deste ciclo.</p>
+          )}
+          <a href={c.fonte} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
+            Fonte oficial (MTE) <ArrowUpRight className="size-3.5" />
+          </a>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function CartaoPublicacao({ pub, destaque }: { pub: PublicacaoOficial; destaque?: string }) {
   const [aberto, setAberto] = useState(false);
   return (
     <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
       <p className="flex items-center gap-1.5 text-xs font-semibold text-primary">
-        <FileCheck2 className="size-3.5" /> Publicação oficial · {pub.orgao} · {pub.publicadoEm}
+        <FileCheck2 className="size-3.5" /> Publicação oficial · {pub.orgao} · publicada em {pub.publicadoEm}
       </p>
+      <p className="mt-2 rounded-md bg-amber-100 px-3 py-2 text-sm font-bold text-amber-900">⚠ {pub.naoE}</p>
+      <p className="mt-2 text-base font-bold text-primary">{pub.referencia}</p>
       <a href={pub.url} target="_blank" rel="noopener noreferrer" className="mt-1 block font-bold text-card-foreground hover:text-primary">
         {pub.ato} <ArrowUpRight className="inline size-4" />
       </a>
@@ -187,7 +241,13 @@ function BuscaCidade() {
 
       {city && (
         <div className="mt-5">
-          <h4 className="font-semibold">Publicações oficiais que citam {city}</h4>
+          <CiclosEntrevista city={city} />
+        </div>
+      )}
+
+      {city && (
+        <div className="mt-5">
+          <h4 className="font-semibold">Outras publicações oficiais que citam {city}</h4>
           {publicacoesDaCidade(city).length === 0 ? (
             <p className="mt-1 text-sm text-muted-foreground">
               Nenhuma publicação oficial conferida até agora cita {city}. Quando sair, ela aparece aqui e na aba
@@ -268,6 +328,7 @@ function AbaAssunto({ topic }: { topic: TopicId }) {
 
       {topic === "entrevistas" && (
         <div className="mb-5 grid gap-3">
+          <CiclosEntrevista />
           {PUBLICACOES_OFICIAIS.map((pub) => (
             <CartaoPublicacao key={pub.url} pub={pub} />
           ))}

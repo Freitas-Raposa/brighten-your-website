@@ -417,6 +417,10 @@ export interface PublicacaoOficial {
   orgao: string;
   ato: string;
   publicadoEm: string;
+  /** Ano/período a que a publicação se refere, em letra grande na tela. */
+  referencia: string;
+  /** Aviso curto em destaque (ex.: "NÃO é a lista de entrevistas de 2027"). */
+  naoE: string;
   tipo: string;
   aviso: string;
   url: string;
@@ -428,6 +432,8 @@ export const PUBLICACOES_OFICIAIS: PublicacaoOficial[] = [
     orgao: "Fundacentro",
     ato: "Edital nº 8/2026 — Processo Seletivo Simplificado (Trabalho Saudável e Seguro na Pesca Artesanal)",
     publicadoEm: "06/10/2026",
+    referencia: "Seleção de 2026 — inscrições de 09/10 a 18/10/2026; atividades a partir de 01/12/2026",
+    naoE: "NÃO é a lista das cidades com entrevista do Seguro-Defeso de 2027",
     tipo: "Seleção de Agentes Territoriais Locais (cadastro de reserva)",
     aviso:
       "Esta lista é dos municípios onde a Fundacentro seleciona agentes para cadastramento/recadastramento de pescadores. Não é a convocação oficial dos pescadores para entrevista.",
@@ -462,4 +468,38 @@ export function cidadesCitadasMA(text: string): string[] {
   const falaDoMA = /\b(maranhao|maranhense|maranhenses)\b/.test(t) || /\bma\b/.test(t);
   if (falaDoMA || unique.length >= 2) return unique;
   return unique.filter((name) => !NOMES_COMUNS.has(normalizeCity(name)));
+}
+
+// ---------------------------------------------------------------------------
+// Ciclos de entrevista do Seguro-Defeso (etapa presencial do MTE).
+// Só entra com publicação oficial. municipiosMA = null quando o órgão não
+// divulgou a lista do Maranhão.
+// ---------------------------------------------------------------------------
+
+export interface CicloEntrevista {
+  ciclo: string;
+  inicio: string;
+  fim: string;
+  resumo: string;
+  municipiosMA: string[] | null;
+  fonte: string;
+}
+
+/** Ciclo que o pescador está esperando agora. */
+export const CICLO_ATUAL = "2026/2027";
+
+export const CICLOS_ENTREVISTA: CicloEntrevista[] = [
+  {
+    ciclo: "2025/2026",
+    inicio: "01/12/2025 (no Maranhão)",
+    fim: "30/06/2026",
+    resumo: "132 municípios no Pará, Amazonas, Bahia, Maranhão e Piauí (MTE e Fundacentro).",
+    municipiosMA: null,
+    fonte:
+      "https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo/2026/junho/seguro-defeso-prazo-para-participacao-nas-entrevistas-termina-em-30-de-junho",
+  },
+];
+
+export function cicloAtualPublicado(): CicloEntrevista | null {
+  return CICLOS_ENTREVISTA.find((c) => c.ciclo === CICLO_ATUAL) ?? null;
 }
