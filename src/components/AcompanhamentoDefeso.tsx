@@ -1,0 +1,274 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowUpRight, Landmark, LoaderCircle, MapPin, RefreshCw, Search } from "lucide-react";
+import { acompanhamentoQueryOptions, cidadeQueryOptions } from "@/lib/acompanhamento-query";
+import {
+  LINKS_OFICIAIS,
+  MUNICIPIOS_MA,
+  REFERENCIAS,
+  REFERENCIAS_CONFERIDAS_EM,
+  TOPICS,
+  findMunicipioMA,
+  type TopicId,
+} from "@/lib/acompanhamento";
+import { portariaAgeLabel } from "@/lib/portarias";
+
+type Article = {
+  id: string;
+  title: string;
+  source: string;
+  url: string;
+  publishedAt: string;
+  official?: boolean | undefined;
+};
+
+function dataPublicacao(iso: string) {
+  return new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "America/Sao_Paulo",
+  }).format(new Date(iso));
+}
+
+function ListaNoticias({ articles }: { articles: Article[] }) {
+  return (
+    <div className="grid gap-x-6 sm:grid-cols-2">
+      {articles.map((article) => (
+        <a
+          key={article.id}
+          href={article.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group min-w-0 border-t border-border py-4"
+        >
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <time dateTime={article.publishedAt} className="rounded-full bg-primary/10 px-2.5 py-1 font-semibold text-primary">
+              {dataPublicacao(article.publishedAt)}
+            </time>
+            <span className="text-muted-foreground">{portariaAgeLabel(article.publishedAt)}</span>
+            {article.official && (
+              <span className="rounded-full border border-primary/40 px-2 py-0.5 font-semibold text-primary">Fonte oficial</span>
+            )}
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">{article.source}</p>
+          <h4 className="mt-1 break-words text-base font-semibold leading-snug group-hover:text-primary">{article.title}</h4>
+        </a>
+      ))}
+    </div>
+  );
+}
+
+function BuscaCidade() {
+  const [draft, setDraft] = useState("");
+  const [city, setCity] = useState("");
+  const [erro, setErro] = useState("");
+  const query = useQuery({ ...cidadeQueryOptions(city), enabled: Boolean(city) });
+  const articles = query.data?.articles ?? [];
+
+  return (
+    <div className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <h3 className="flex items-center gap-2 text-xl font-bold text-card-foreground">
+        <MapPin className="size-5 text-primary" /> Vai ter entrevista na minha cidade?
+      </h3>
+      <form
+        className="mt-4 flex flex-col gap-2 sm:flex-row"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const found = findMunicipioMA(draft);
+          if (!found) {
+            setErro("Digite o nome de um município do Maranhão (escolha na lista).");
+            return;
+          }
+          setErro("");
+          setDraft(found);
+          if (found === city) void query.refetch();
+          else setCity(found);
+        }}
+      >
+        <div className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground" />
+          <input
+            type="search"
+            list="municipios-ma"
+            aria-label="Município do Maranhão"
+            placeholder="Nome da sua cidade no Maranhão"
+            value={draft}
+            maxLength={60}
+            onChange={(event) => setDraft(event.target.value)}
+            className="h-10 w-full rounded-md border border-input bg-background pl-10 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          />
+          <datalist id="municipios-ma">
+            {MUNICIPIOS_MA.map((name) => (
+              <option key={name} value={name} />
+            ))}
+          </datalist>
+        </div>
+        <button
+          type="submit"
+          disabled={!draft.trim() || (Boolean(city) && query.isFetching)}
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+        >
+          <Search className="size-4" /> Ver minha cidade
+        </button>
+      </form>
+      {erro && <p role="alert" className="mt-2 text-sm text-destructive">{erro}</p>}
+
+      <div className="mt-4 rounded-xl bg-secondary/50 p-4 text-sm leading-relaxed text-muted-foreground">
+        <p>
+          <strong className="text-foreground">Atenção:</strong> o Ministério do Trabalho não publica uma lista oficial com os
+          municípios do Maranhão. Depois do pedido, o próprio sistema do MTE confere o endereço do pescador. Se a cidade foi
+          escolhida, aparece no pedido (Carteira de Trabalho Digital ou Emprega Brasil) a mensagem{" "}
+          <em>“Aguardando fase presencial obrigatória”</em> com o local de atendimento.
+        </p>
+        <a
+          href="https://empregabrasil.mte.gov.br/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-2 inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+        >
+          Consultar meu pedido no Emprega Brasil <ArrowUpRight className="size-4" />
+        </a>
+      </div>
+
+      {city && (
+        <div className="mt-5" aria-live="polite">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="font-semibold">Notícias sobre entrevista do defeso em {city}</h4>
+            <span className="text-xs text-muted-foreground">Atualiza sozinho a cada 5 min</span>
+          </div>
+          {query.isPending ? (
+            <p role="status" className="flex items-center gap-2 py-5 text-sm text-muted-foreground">
+              <LoaderCircle className="size-4 animate-spin" /> Buscando notícias de {city}…
+            </p>
+          ) : query.isError || query.data?.unavailable ? (
+            <p role="alert" className="py-5 text-sm text-muted-foreground">
+              A busca está indisponível agora. Tente de novo em alguns minutos.
+            </p>
+          ) : articles.length === 0 ? (
+            <p className="py-5 text-sm text-muted-foreground">
+              Nenhuma notícia do último ano cita entrevista do defeso em {city}. Isso <strong>não</strong> quer dizer que
+              não vai ter: confira seu pedido no Emprega Brasil e pergunte na sua colônia, sindicato ou associação.
+            </p>
+          ) : (
+            <ListaNoticias articles={articles} />
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AbaAssunto({ topic }: { topic: TopicId }) {
+  const query = useQuery(acompanhamentoQueryOptions(topic));
+  const articles = query.data?.articles ?? [];
+  const referencias = REFERENCIAS[topic] ?? [];
+
+  return (
+    <div>
+      {referencias.length > 0 && (
+        <div className="mb-5 grid gap-3 sm:grid-cols-2">
+          {referencias.map((ref) => (
+            <a
+              key={ref.titulo}
+              href={ref.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group rounded-xl border border-primary/30 bg-primary/5 p-4"
+            >
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-primary">
+                <Landmark className="size-3.5" /> Data oficial
+              </p>
+              <p className="mt-1 font-bold text-card-foreground group-hover:text-primary">{ref.titulo}</p>
+              <p className="mt-1 text-lg font-bold text-primary">{ref.periodo}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{ref.ato}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{ref.area}</p>
+            </a>
+          ))}
+          <p className="text-xs text-muted-foreground sm:col-span-2">
+            Datas conferidas na planilha oficial de defesos do Ministério da Pesca em {REFERENCIAS_CONFERIDAS_EM}. Se sair
+            portaria nova, ela aparece nas notícias abaixo.
+          </p>
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="font-semibold">Notícias mais recentes</h4>
+        <button
+          type="button"
+          onClick={() => void query.refetch()}
+          disabled={query.isFetching}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary disabled:opacity-60"
+        >
+          <RefreshCw className={`size-3.5 ${query.isFetching ? "animate-spin" : ""}`} /> Atualizar (automático a cada 5 min)
+        </button>
+      </div>
+
+      {query.isPending ? (
+        <p role="status" className="flex items-center gap-2 py-5 text-sm text-muted-foreground">
+          <LoaderCircle className="size-4 animate-spin" /> Buscando…
+        </p>
+      ) : query.isError || query.data?.unavailable ? (
+        <p role="alert" className="py-5 text-sm text-muted-foreground">A busca está indisponível agora. Use os links oficiais abaixo.</p>
+      ) : articles.length === 0 ? (
+        <p className="py-5 text-sm text-muted-foreground">Nenhuma notícia recente sobre este assunto.</p>
+      ) : (
+        <ListaNoticias articles={articles} />
+      )}
+
+      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-4">
+        {LINKS_OFICIAIS[topic].map((link) => (
+          <a
+            key={link.url}
+            href={link.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+          >
+            {link.label} <ArrowUpRight className="size-4" />
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function AcompanhamentoDefeso() {
+  const [topic, setTopic] = useState<TopicId>("entrevistas");
+  const info = TOPICS.find((t) => t.id === topic);
+
+  return (
+    <section id="acompanhe-defeso" aria-labelledby="acompanhe-defeso-title" className="mb-10 border-b border-border pb-8">
+      <p className="text-sm font-semibold text-primary">Entrevistas · Normas · Piracema · Camarão</p>
+      <h2 id="acompanhe-defeso-title" className="mt-2 text-2xl font-bold sm:text-3xl">Acompanhe o Seguro-Defeso</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Informação oficial e notícias atualizadas sozinhas, com a data de cada publicação.
+      </p>
+
+      <div className="mt-5">
+        <BuscaCidade />
+      </div>
+
+      <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Assuntos do Seguro-Defeso">
+        {TOPICS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={topic === t.id}
+            onClick={() => setTopic(t.id)}
+            className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+              topic === t.id ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-accent"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {info && <p className="mt-3 text-sm text-muted-foreground">{info.descricao}</p>}
+      <div className="mt-4" role="tabpanel">
+        <AbaAssunto key={topic} topic={topic} />
+      </div>
+    </section>
+  );
+}

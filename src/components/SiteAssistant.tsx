@@ -80,7 +80,7 @@ const TOPICS: Topic[] = [
           "As datas mudam conforme o estado, a espécie e a bacia, e são definidas por portaria. Confira sempre a portaria da sua região — nunca confie em data repassada de boca.",
         links: [
           { label: "Guia nacional do Seguro-Defeso", href: "/guia/seguro-defeso-brasil" },
-          { label: "Planilha de defesos vigentes (MPA)", href: "https://www.gov.br/mpa/pt-br/assuntos/pesca/periodo-de-defeso-1/acesse-aqui-a-planilha-com-todos-os-defesos-vigentes" },
+          { label: "Planilha de defesos vigentes (MPA)", href: "https://www.gov.br/mpa/pt-br/assuntos/pesca-artesanal/periodo-de-defeso-1/periodos_de_defesos_versao01.pdf/@@display-file/file" },
         ],
       },
     ],

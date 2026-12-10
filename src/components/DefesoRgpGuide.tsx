@@ -1,15 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
-// Só entram datas conferidas em fonte oficial. O que muda por bacia ou por ano fica como "ver portaria".
+// Datas da planilha oficial de defesos vigentes do MPA (conferida em 09/12/2026).
 const DEFESO_PERIODS = [
-  { especie: "Camarão rosa, branco e sete-barbas (litoral do MA)", periodo: "1º jan a 31 mai" },
-  { especie: "Peixes de água doce (rios do MA)", periodo: "Varia por bacia" },
-  { especie: "Lagosta", periodo: "Ver portaria vigente" },
+  { especie: "Camarão rosa, branco e sete-barbas (MA) — Portaria 75/2017", periodo: "1º jan a 31 mai" },
+  { especie: "Rios do MA (Mearim, Pindaré, Itapecuru e outros) — Portaria IBAMA 85/2003", periodo: "1º dez a 30 mar" },
+  { especie: "Bacia do Parnaíba — IN MMA 40/2005", periodo: "15 nov a 16 mar" },
+  { especie: "Bacia Tocantins e Gurupi — INI 13/2011", periodo: "1º nov a 28 fev" },
+  { especie: "Lagosta — Portaria SAP/MAPA 221/2021", periodo: "1º nov a 30 abr" },
   { especie: "Caranguejo-uçá (andada)", periodo: "Portaria anual" },
 ];
 const PLANILHA_DEFESOS_URL =
-  "https://www.gov.br/mpa/pt-br/assuntos/pesca/periodo-de-defeso-1/acesse-aqui-a-planilha-com-todos-os-defesos-vigentes";
+  "https://www.gov.br/mpa/pt-br/assuntos/pesca-artesanal/periodo-de-defeso-1/periodos_de_defesos_versao01.pdf/@@display-file/file";
 
 interface DefesoRgpGuideProps {
   onFilterCongresso: () => void;
