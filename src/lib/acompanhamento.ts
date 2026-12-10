@@ -342,6 +342,11 @@ export const LINKS_OFICIAIS: Record<TopicId, LinkOficial[]> = {
 export const TOPIC_QUERIES: Record<TopicId, string[]> = {
   entrevistas: [
     'entrevista "seguro-defeso" pescadores when:90d',
+    'Fundacentro "pesca artesanal" edital OR municípios OR agentes when:120d',
+    '"agentes territoriais" "pesca artesanal" when:120d',
+    'entrevista "seguro-defeso" municípios when:120d',
+    'Fundacentro "seguro-defeso" site:gov.br when:180d',
+    '"pescador artesanal" entrevista site:in.gov.br when:180d',
     '"coleta complementar" pescador when:180d',
     'Fundacentro pescadores entrevista when:180d',
     'entrevista "seguro-defeso" Maranhão when:180d',
@@ -379,7 +384,9 @@ export function matchesTopic(topic: TopicId, text: string): boolean {
   const has = (re: RegExp) => re.test(t);
   switch (topic) {
     case "entrevistas":
-      return has(/\b(entrevistas?|convoca|convocados?|convocacao|mutirao|coleta complementar|fase presencial|etapa presencial)\b/) &&
+      if (has(/\bfundacentro\b/) && has(/\b(pesca artesanal|pescador|pescadores|pescadoras?|seguro defeso)\b/)) return true;
+      if (has(/\bagentes? territoria(l|is)\b/) && has(/\b(pesca artesanal|pescador|pescadores)\b/)) return true;
+      return has(/\b(entrevistas?|convoca|convocados?|convocacao|mutirao|coleta complementar|fase presencial|etapa presencial|recadastramento)\b/) &&
         has(/\b(defeso|pescador|pescadores|pescadoras?|pesca)\b/);
     case "normas":
       return has(/\b(seguro defeso|defeso|pescador|pescadores|pescadoras?)\b/) &&
@@ -397,4 +404,62 @@ export function cityQueries(city: string): string[] {
     `"${city}" entrevista OR convocação OR mutirão OR "coleta complementar" defeso OR pescadores when:365d`,
     `"${city}" "seguro-defeso" when:365d`,
   ];
+}
+
+// ---------------------------------------------------------------------------
+// Publicações oficiais com lista de municípios do Maranhão.
+// Só entra aqui o que foi conferido no site do próprio órgão. Notícia nova
+// aparece sozinha na aba "Entrevistas do Defeso"; depois de conferida, ela é
+// acrescentada nesta lista para a busca por cidade avisar.
+// ---------------------------------------------------------------------------
+
+export interface PublicacaoOficial {
+  orgao: string;
+  ato: string;
+  publicadoEm: string;
+  tipo: string;
+  aviso: string;
+  url: string;
+  municipios: string[];
+}
+
+export const PUBLICACOES_OFICIAIS: PublicacaoOficial[] = [
+  {
+    orgao: "Fundacentro",
+    ato: "Edital nº 8/2026 — Processo Seletivo Simplificado (Trabalho Saudável e Seguro na Pesca Artesanal)",
+    publicadoEm: "06/10/2026",
+    tipo: "Seleção de Agentes Territoriais Locais (cadastro de reserva)",
+    aviso:
+      "Esta lista é dos municípios onde a Fundacentro seleciona agentes para cadastramento/recadastramento de pescadores. Não é a convocação oficial dos pescadores para entrevista.",
+    url: "https://www.gov.br/fundacentro/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/2026/processo-seletivo-simplificado-8-2026",
+    municipios: [
+      "Alto Alegre do Maranhão", "Arari", "Axixá", "Bacabeira", "Barreirinhas", "Belágua", "Bequimão", "Buriticupu",
+      "Chapadinha", "Conceição do Lago-Açu", "Humberto de Campos", "Icatu", "Itapecuru Mirim", "Monção",
+      "Nova Olinda do Maranhão", "Paço do Lumiar", "Penalva", "Presidente Sarney", "Santa Rita", "São Bento",
+      "São José de Ribamar", "São Luís", "Turiaçu", "Vitória do Mearim",
+    ],
+  },
+];
+
+export function publicacoesDaCidade(city: string): PublicacaoOficial[] {
+  return PUBLICACOES_OFICIAIS.filter((pub) => pub.municipios.includes(city));
+}
+
+// Nomes de município que também são palavras comuns: não viram etiqueta sozinhos.
+const NOMES_COMUNS = new Set(
+  ["Brejo", "Buriti", "Colinas", "Fortuna", "Jatobá", "Morros", "Arame", "Carolina", "Estreito", "Pinheiro",
+   "Rosário", "Loreto", "Mirador", "Matões", "Lago Verde", "Bom Lugar"].map(normalizeCity),
+);
+
+/** Cidades do Maranhão citadas no texto (só quando o texto fala do Maranhão ou cita 2+ cidades). */
+export function cidadesCitadasMA(text: string): string[] {
+  const t = ` ${normalizeCity(text)} `;
+  const found = MUNICIPIOS_MA.filter((name) => t.includes(` ${normalizeCity(name)} `));
+  // "São Luís Gonzaga do Maranhão" contém "São Luís": fica só o nome mais longo.
+  const unique = found.filter(
+    (name) => !found.some((other) => other !== name && ` ${normalizeCity(other)} `.includes(` ${normalizeCity(name)} `)),
+  );
+  const falaDoMA = /\b(maranhao|maranhense|maranhenses)\b/.test(t) || /\bma\b/.test(t);
+  if (falaDoMA || unique.length >= 2) return unique;
+  return unique.filter((name) => !NOMES_COMUNS.has(normalizeCity(name)));
 }

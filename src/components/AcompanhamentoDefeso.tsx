@@ -1,10 +1,14 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Landmark, LoaderCircle, MapPin, RefreshCw, Search } from "lucide-react";
+import { ArrowUpRight, FileCheck2, Landmark, LoaderCircle, MapPin, RefreshCw, Search } from "lucide-react";
 import { acompanhamentoQueryOptions, cidadeQueryOptions } from "@/lib/acompanhamento-query";
 import {
   LINKS_OFICIAIS,
   MUNICIPIOS_MA,
+  PUBLICACOES_OFICIAIS,
+  cidadesCitadasMA,
+  publicacoesDaCidade,
+  type PublicacaoOficial,
   REFERENCIAS,
   REFERENCIAS_CONFERIDAS_EM,
   TOPICS,
@@ -16,6 +20,7 @@ import { portariaAgeLabel } from "@/lib/portarias";
 type Article = {
   id: string;
   title: string;
+  summary?: string;
   source: string;
   url: string;
   publishedAt: string;
@@ -53,8 +58,57 @@ function ListaNoticias({ articles }: { articles: Article[] }) {
           </div>
           <p className="mt-2 text-xs text-muted-foreground">{article.source}</p>
           <h4 className="mt-1 break-words text-base font-semibold leading-snug group-hover:text-primary">{article.title}</h4>
+          <CidadesCitadas text={`${article.title} ${article.summary ?? ""}`} />
         </a>
       ))}
+    </div>
+  );
+}
+
+function CidadesCitadas({ text }: { text: string }) {
+  const cidades = cidadesCitadasMA(text);
+  if (cidades.length === 0) return null;
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+      <span className="text-muted-foreground">Cidades do MA citadas:</span>
+      {cidades.map((c) => (
+        <span key={c} className="rounded-full bg-accent px-2 py-0.5 font-medium text-accent-foreground">{c}</span>
+      ))}
+    </div>
+  );
+}
+
+function CartaoPublicacao({ pub, destaque }: { pub: PublicacaoOficial; destaque?: string }) {
+  const [aberto, setAberto] = useState(false);
+  return (
+    <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
+      <p className="flex items-center gap-1.5 text-xs font-semibold text-primary">
+        <FileCheck2 className="size-3.5" /> Publicação oficial · {pub.orgao} · {pub.publicadoEm}
+      </p>
+      <a href={pub.url} target="_blank" rel="noopener noreferrer" className="mt-1 block font-bold text-card-foreground hover:text-primary">
+        {pub.ato} <ArrowUpRight className="inline size-4" />
+      </a>
+      <p className="mt-1 text-sm text-foreground">{pub.tipo}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{pub.aviso}</p>
+      <button
+        type="button"
+        onClick={() => setAberto(!aberto)}
+        className="mt-2 text-xs font-semibold text-primary hover:underline"
+      >
+        {aberto ? "Esconder" : "Ver"} os {pub.municipios.length} municípios do Maranhão
+      </button>
+      {aberto && (
+        <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
+          {pub.municipios.map((m) => (
+            <span
+              key={m}
+              className={`rounded-full px-2 py-0.5 ${m === destaque ? "bg-primary font-semibold text-primary-foreground" : "bg-background text-foreground"}`}
+            >
+              {m}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -132,6 +186,24 @@ function BuscaCidade() {
       </div>
 
       {city && (
+        <div className="mt-5">
+          <h4 className="font-semibold">Publicações oficiais que citam {city}</h4>
+          {publicacoesDaCidade(city).length === 0 ? (
+            <p className="mt-1 text-sm text-muted-foreground">
+              Nenhuma publicação oficial conferida até agora cita {city}. Quando sair, ela aparece aqui e na aba
+              “Entrevistas do Defeso”.
+            </p>
+          ) : (
+            <div className="mt-2 grid gap-3">
+              {publicacoesDaCidade(city).map((pub) => (
+                <CartaoPublicacao key={pub.url} pub={pub} destaque={city} />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {city && (
         <div className="mt-5" aria-live="polite">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h4 className="font-semibold">Notícias sobre entrevista do defeso em {city}</h4>
@@ -162,6 +234,8 @@ function BuscaCidade() {
 function AbaAssunto({ topic }: { topic: TopicId }) {
   const query = useQuery(acompanhamentoQueryOptions(topic));
   const articles = query.data?.articles ?? [];
+  const oficiais = articles.filter((a) => a.official);
+  const outras = articles.filter((a) => !a.official);
   const referencias = REFERENCIAS[topic] ?? [];
 
   return (
@@ -192,8 +266,16 @@ function AbaAssunto({ topic }: { topic: TopicId }) {
         </div>
       )}
 
+      {topic === "entrevistas" && (
+        <div className="mb-5 grid gap-3">
+          {PUBLICACOES_OFICIAIS.map((pub) => (
+            <CartaoPublicacao key={pub.url} pub={pub} />
+          ))}
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="font-semibold">Notícias mais recentes</h4>
+        <h4 className="font-semibold">Notícias mais recentes (órgãos oficiais primeiro)</h4>
         <button
           type="button"
           onClick={() => void query.refetch()}
@@ -213,7 +295,20 @@ function AbaAssunto({ topic }: { topic: TopicId }) {
       ) : articles.length === 0 ? (
         <p className="py-5 text-sm text-muted-foreground">Nenhuma notícia recente sobre este assunto.</p>
       ) : (
-        <ListaNoticias articles={articles} />
+        <>
+          {oficiais.length > 0 && (
+            <>
+              <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-primary">De órgãos oficiais</p>
+              <ListaNoticias articles={oficiais} />
+            </>
+          )}
+          {outras.length > 0 && (
+            <>
+              <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Outros sites de notícia</p>
+              <ListaNoticias articles={outras} />
+            </>
+          )}
+        </>
       )}
 
       <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-4">

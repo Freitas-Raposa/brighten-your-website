@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   MUNICIPIOS_MA,
+  PUBLICACOES_OFICIAIS,
+  cidadesCitadasMA,
+  publicacoesDaCidade,
   REFERENCIAS,
   TOPIC_QUERIES,
   cityQueries,
@@ -78,5 +81,25 @@ describe("Acompanhe o Seguro-Defeso", () => {
     const result = await fetchAcompanhamento("entrevistas");
     expect(result.articles).toEqual([]);
     expect(result.unavailable).toBe(true);
+  });
+
+  it("Edital 8/2026 da Fundacentro: 24 municípios válidos do MA", () => {
+    const edital = PUBLICACOES_OFICIAIS[0];
+    expect(edital?.municipios).toHaveLength(24);
+    for (const m of edital?.municipios ?? []) expect(MUNICIPIOS_MA).toContain(m);
+    expect(publicacoesDaCidade("Icatu")).toHaveLength(1);
+    expect(publicacoesDaCidade("Raposa")).toHaveLength(0);
+  });
+
+  it("mostra as cidades do MA citadas na notícia", () => {
+    expect(cidadesCitadasMA("Fundacentro seleciona agentes em Icatu, Raposa e São Luís (MA)")).toEqual(["Icatu", "Raposa", "São Luís"]);
+    expect(cidadesCitadasMA("Entrevista em São Luís Gonzaga do Maranhão")).toEqual(["São Luís Gonzaga do Maranhão"]);
+    expect(cidadesCitadasMA("Pescadores de Raposa recebem orientação")).toEqual(["Raposa"]);
+    expect(cidadesCitadasMA("Festa em Carolina do Sul")).toEqual([]);
+  });
+
+  it("aceita notícia oficial de edital da Fundacentro na aba de entrevistas", () => {
+    expect(matchesTopic("entrevistas", "Fundacentro publica edital para agentes da pesca artesanal")).toBe(true);
+    expect(matchesTopic("entrevistas", "MPA lança edital de cultura")).toBe(false);
   });
 });
