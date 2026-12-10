@@ -84,8 +84,12 @@ function CidadesCitadas({ text }: { text: string }) {
 function CiclosEntrevista({ city }: { city?: string }) {
   const atual = cicloAtualPublicado();
   return (
-    <div className="rounded-xl border border-border bg-background p-4">
-      <h4 className="font-bold text-foreground">Entrevistas do Seguro-Defeso por ano (lista oficial do MTE)</h4>
+    <div className="overflow-hidden rounded-xl border-2 border-primary bg-background">
+      <div className="bg-primary px-4 py-3 text-primary-foreground">
+        <p className="text-lg font-bold">📋 CIDADES COM ENTREVISTA DO SEGURO-DEFESO</p>
+        <p className="text-xs opacity-90">Por ano (ciclo), com início e fim — só com publicação oficial</p>
+      </div>
+      <div className="p-4">
       {atual ? (
         <div className="mt-3 rounded-lg border-2 border-primary bg-primary/5 p-3">
           <p className="text-lg font-bold text-primary">Ciclo {atual.ciclo}</p>
@@ -151,6 +155,7 @@ function CiclosEntrevista({ city }: { city?: string }) {
           </a>
         </div>
       ))}
+      </div>
     </div>
   );
 }
@@ -158,8 +163,13 @@ function CiclosEntrevista({ city }: { city?: string }) {
 function CartaoPublicacao({ pub, destaque }: { pub: PublicacaoOficial; destaque?: string }) {
   const [aberto, setAberto] = useState(false);
   return (
-    <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
-      <p className="flex items-center gap-1.5 text-xs font-semibold text-primary">
+    <div className="overflow-hidden rounded-xl border-2 border-amber-400 bg-amber-50">
+      <div className="bg-amber-400 px-4 py-3 text-amber-950">
+        <p className="text-lg font-bold">👷 SELEÇÃO DE AGENTES DA FUNDACENTRO</p>
+        <p className="text-xs font-semibold">Não é lista de entrevista de pescadores</p>
+      </div>
+      <div className="p-4">
+      <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-900">
         <FileCheck2 className="size-3.5" /> Publicação oficial · {pub.orgao} · publicada em {pub.publicadoEm}
       </p>
       <p className="mt-2 rounded-md bg-amber-100 px-3 py-2 text-sm font-bold text-amber-900">⚠ {pub.naoE}</p>
@@ -188,6 +198,7 @@ function CartaoPublicacao({ pub, destaque }: { pub: PublicacaoOficial; destaque?
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }
@@ -352,7 +363,7 @@ function AbaAssunto({ topic }: { topic: TopicId }) {
       )}
 
       {topic === "entrevistas" && (
-        <div className="mb-5 grid gap-3">
+        <div className="mb-5 grid gap-6">
           <CiclosEntrevista />
           {PUBLICACOES_OFICIAIS.map((pub) => (
             <CartaoPublicacao key={pub.url} pub={pub} />
