@@ -15,3 +15,11 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
 });
+
+describe("Páginas de entrevista do Seguro-Defeso", () => {
+  it("tem a página geral e a página de cada cidade", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/entrevista-seguro-defeso").at(-1)?.routeId).toBe("/entrevista-seguro-defeso/");
+    expect(router.matchRoutes("/entrevista-seguro-defeso/raposa").at(-1)?.routeId).toBe("/entrevista-seguro-defeso/$cidade");
+  });
+});

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, FileCheck2, Landmark, LoaderCircle, MapPin, RefreshCw, Search } from "lucide-react";
 import { acompanhamentoQueryOptions, cidadeQueryOptions } from "@/lib/acompanhamento-query";
 import {
@@ -10,6 +11,7 @@ import {
   CICLO_ATUAL,
   cicloAtualPublicado,
   cidadesCitadasMA,
+  citySlug,
   publicacoesDaCidade,
   type PublicacaoOficial,
   REFERENCIAS,
@@ -39,7 +41,7 @@ function dataPublicacao(iso: string) {
   }).format(new Date(iso));
 }
 
-function ListaNoticias({ articles }: { articles: Article[] }) {
+export function ListaNoticias({ articles }: { articles: Article[] }) {
   return (
     <div className="grid gap-x-6 sm:grid-cols-2">
       {articles.map((article) => (
@@ -81,7 +83,7 @@ function CidadesCitadas({ text }: { text: string }) {
   );
 }
 
-function CiclosEntrevista({ city }: { city?: string }) {
+export function CiclosEntrevista({ city }: { city?: string }) {
   const atual = cicloAtualPublicado();
   return (
     <div className="overflow-hidden rounded-xl border-2 border-primary bg-background">
@@ -160,7 +162,7 @@ function CiclosEntrevista({ city }: { city?: string }) {
   );
 }
 
-function CartaoPublicacao({ pub, destaque }: { pub: PublicacaoOficial; destaque?: string }) {
+export function CartaoPublicacao({ pub, destaque }: { pub: PublicacaoOficial; destaque?: string }) {
   const [aberto, setAberto] = useState(false);
   return (
     <div className="overflow-hidden rounded-xl border-2 border-amber-400 bg-amber-50">
@@ -201,6 +203,27 @@ function CartaoPublicacao({ pub, destaque }: { pub: PublicacaoOficial; destaque?
       </div>
     </div>
   );
+}
+
+export function NoticiasCidade({ city }: { city: string }) {
+  const query = useQuery(cidadeQueryOptions(city));
+  const articles = query.data?.articles ?? [];
+  if (query.isPending)
+    return (
+      <p role="status" className="flex items-center gap-2 py-5 text-sm text-muted-foreground">
+        <LoaderCircle className="size-4 animate-spin" /> Buscando notícias de {city}…
+      </p>
+    );
+  if (query.isError || query.data?.unavailable)
+    return <p className="py-5 text-sm text-muted-foreground">A busca está indisponível agora. Tente de novo em alguns minutos.</p>;
+  if (articles.length === 0)
+    return (
+      <p className="py-5 text-sm text-muted-foreground">
+        Nenhuma notícia do último ano cita entrevista do defeso em {city}. Isso <strong>não</strong> quer dizer que não vai
+        ter: confira seu pedido no Emprega Brasil e pergunte na sua colônia, sindicato ou associação.
+      </p>
+    );
+  return <ListaNoticias articles={articles} />;
 }
 
 function BuscaCidade() {
@@ -277,6 +300,13 @@ function BuscaCidade() {
 
       {city && (
         <div className="mt-5">
+          <Link
+            to="/entrevista-seguro-defeso/$cidade"
+            params={{ cidade: citySlug(city) }}
+            className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+          >
+            Abrir a página de {city} (para salvar ou compartilhar) <ArrowUpRight className="size-4" />
+          </Link>
           <CiclosEntrevista city={city} />
         </div>
       )}
@@ -434,7 +464,10 @@ export function AcompanhamentoDefeso() {
       <p className="text-sm font-semibold text-primary">Entrevistas · Normas · Piracema · Camarão</p>
       <h2 id="acompanhe-defeso-title" className="mt-2 text-2xl font-bold sm:text-3xl">Acompanhe o Seguro-Defeso</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Informação oficial e notícias atualizadas sozinhas, com a data de cada publicação.
+        Informação oficial e notícias atualizadas sozinhas, com a data de cada publicação.{" "}
+        <Link to="/entrevista-seguro-defeso" className="font-semibold text-primary hover:underline">
+          Página completa das entrevistas por cidade
+        </Link>
       </p>
 
       <div className="mt-5">

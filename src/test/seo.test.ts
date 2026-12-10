@@ -54,3 +54,13 @@ describe("Descoberta do site pelo Google", () => {
     );
   });
 });
+
+describe("Páginas de entrevista no Google", () => {
+  it("o sitemap lista a página geral e as 217 cidades do Maranhão", () => {
+    const sitemap = readFileSync("public/sitemap.xml", "utf8");
+    expect(sitemap).toContain(`<loc>${OFFICIAL}/entrevista-seguro-defeso</loc>`);
+    expect(sitemap).toContain(`<loc>${OFFICIAL}/entrevista-seguro-defeso/raposa</loc>`);
+    expect(sitemap).toContain(`<loc>${OFFICIAL}/entrevista-seguro-defeso/sao-jose-de-ribamar</loc>`);
+    expect((sitemap.match(/\/entrevista-seguro-defeso\//g) ?? []).length).toBe(217);
+  });
+});

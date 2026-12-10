@@ -123,3 +123,15 @@ describe("Acompanhe o Seguro-Defeso", () => {
     expect(ciclosDaCidade("Alcântara")).toHaveLength(0);
   });
 });
+
+import { citySlug, findMunicipioBySlug } from "@/lib/acompanhamento";
+
+describe("Endereço da página de cada cidade", () => {
+  it("transforma nome em endereço e volta", () => {
+    expect(citySlug("São José de Ribamar")).toBe("sao-jose-de-ribamar");
+    expect(citySlug("Olho d'Água das Cunhãs")).toBe("olho-d-agua-das-cunhas");
+    expect(findMunicipioBySlug("raposa")).toBe("Raposa");
+    expect(findMunicipioBySlug("fortaleza")).toBeNull();
+    for (const m of MUNICIPIOS_MA) expect(findMunicipioBySlug(citySlug(m))).toBe(m);
+  });
+});

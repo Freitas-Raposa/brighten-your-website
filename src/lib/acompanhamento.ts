@@ -521,3 +521,17 @@ export function cicloAtualPublicado(): CicloEntrevista | null {
 export function ciclosDaCidade(city: string): CicloEntrevista[] {
   return CICLOS_ENTREVISTA.filter((c) => c.municipiosMA?.includes(city));
 }
+
+// ---------------------------------------------------------------------------
+// Endereços das páginas por cidade (para o Google): /entrevista-seguro-defeso/raposa
+// ---------------------------------------------------------------------------
+
+export function citySlug(city: string): string {
+  return normalizeCity(city).replace(/ /g, "-");
+}
+
+const BY_SLUG = new Map(MUNICIPIOS_MA.map((name) => [citySlug(name), name]));
+
+export function findMunicipioBySlug(slug: string): string | null {
+  return BY_SLUG.get(slug.toLowerCase()) ?? null;
+}
