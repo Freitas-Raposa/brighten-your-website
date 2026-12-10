@@ -44,7 +44,11 @@ const TOPICS: Topic[] = [
       {
         pergunta: "Quem tem direito?",
         resposta:
-          "Quem tem o RGP (carteira de pescador) ativo há pelo menos 1 ano, REAP em dia, CadÚnico atualizado, conta Gov.br prata ou ouro, exerce a pesca artesanal de forma exclusiva e não recebe outro benefício.",
+          "Pescador profissional artesanal com RGP (carteira de pescador) há pelo menos 1 ano, que vive só da pesca e não recebe outro benefício que impeça. Pela Lei 15.399/2026 também é preciso: cadastro biométrico, inscrição no CadÚnico (sem limite de renda) e REAP entregue — em 2026 é cobrado só o REAP de 2025. Para pedir, é preciso ter conta Gov.br.",
+        links: [
+          { label: "Ler a Lei 15.399/2026", href: "https://planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15399.htm" },
+          { label: "Falar no WhatsApp", href: HELP_WHATSAPP_URL, wa: true },
+        ],
       },
       {
         pergunta: "Como dou entrada?",
@@ -62,7 +66,13 @@ const TOPICS: Topic[] = [
       {
         pergunta: "Qual é o prazo?",
         resposta:
-          "O pedido pode ser feito de 30 dias antes até 90 dias depois do início do período de defeso.",
+          "Pela regra do Codefat publicada em 08/10/2026, o pedido pode ser feito de 30 dias antes até 90 dias depois do início do período de defeso. Se o pedido for negado, o prazo para recurso ou para cumprir exigência é de até 120 dias.",
+        links: [
+          {
+            label: "Ver a notícia oficial (MTE)",
+            href: "https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo/2026/outubro/pescadores-tem-prazo-ampliado-para-solicitar-o-seguro-defeso",
+          },
+        ],
       },
       {
         pergunta: "Quando começa o defeso?",
@@ -70,7 +80,7 @@ const TOPICS: Topic[] = [
           "As datas mudam conforme o estado, a espécie e a bacia, e são definidas por portaria. Confira sempre a portaria da sua região — nunca confie em data repassada de boca.",
         links: [
           { label: "Guia nacional do Seguro-Defeso", href: "/guia/seguro-defeso-brasil" },
-          { label: "Períodos de defeso (MPA)", href: "https://www.gov.br/mpa/pt-br/assuntos/periodos-de-defeso" },
+          { label: "Planilha de defesos vigentes (MPA)", href: "https://www.gov.br/mpa/pt-br/assuntos/pesca/periodo-de-defeso-1/acesse-aqui-a-planilha-com-todos-os-defesos-vigentes" },
         ],
       },
     ],
@@ -83,17 +93,15 @@ const TOPICS: Topic[] = [
       {
         pergunta: "O que é a entrevista do defeso?",
         resposta:
-          "É o atendimento (presencial ou agendado) em que o MTE confere os dados do pescador no processo do Seguro-Defeso. Faz parte da análise do benefício.",
+          "É a etapa presencial de coleta de informações em que o MTE confere os dados do pescador no pedido do Seguro-Defeso. Ela não vale para todo mundo: só para quem mora nos municípios escolhidos pelo MTE. Quem falta pode ter o pedido suspenso.",
       },
       {
         pergunta: "Quando e onde é a minha?",
         resposta:
-          "As datas e os locais saem nos canais oficiais do MTE/Gov.br e aparecem nas notícias aqui do site, na aba \"Entrevistas do Defeso\". Não confie em data repassada de boca — confirme sempre na fonte oficial.",
+          "Quem foi convocado vê no seu pedido, na Carteira de Trabalho Digital ou no Portal Emprega Brasil, a mensagem \"Aguardando fase presencial obrigatória\" e o local de atendimento. Os mutirões também aparecem aqui no site, na aba \"Entrevistas do Defeso\". Não confie em data repassada de boca.",
         links: [
-          {
-            label: "Datas e locais oficiais (Gov.br)",
-            href: "https://www.gov.br/pt-br/servicos/solicitar-seguro-defeso-pescador-artesanal",
-          },
+          { label: "Consultar meu pedido (Emprega Brasil)", href: "https://empregabrasil.mte.gov.br/" },
+          { label: "Notícias oficiais do MTE", href: "https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo" },
         ],
       },
       {
@@ -126,7 +134,7 @@ const TOPICS: Topic[] = [
       {
         pergunta: "Como mantenho o RGP em dia?",
         resposta:
-          "Entregue o REAP todo ano, mantenha o CadÚnico atualizado, a biometria cadastrada e a conta Gov.br prata ou ouro.",
+          "Entregue o REAP todo ano (o REAP de 2021 a 2025 pode ser regularizado até 31/12/2026), mantenha o CadÚnico atualizado, a biometria cadastrada e o acesso à sua conta Gov.br.",
       },
     ],
   },
@@ -321,7 +329,7 @@ export function SiteAssistant() {
           </div>
 
           <footer className="border-t border-border px-4 py-2 text-center text-[11px] text-muted-foreground">
-            Não achou sua dúvida? Fale no WhatsApp (98) 99609-4477.
+            Informações conferidas em fontes oficiais em dez/2026. Não achou sua dúvida? Fale no WhatsApp (98) 99609-4477.
           </footer>
         </div>
       )}

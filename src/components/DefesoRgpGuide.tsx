@@ -1,12 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 
+// Só entram datas conferidas em fonte oficial. O que muda por bacia ou por ano fica como "ver portaria".
 const DEFESO_PERIODS = [
-  { especie: "Peixes de água doce (rios do MA)", periodo: "1º dez a 30 mar" },
-  { especie: "Camarão (litoral do MA)", periodo: "1º jan a 31 mai" },
-  { especie: "Lagosta", periodo: "1º nov a 30 abr" },
+  { especie: "Camarão rosa, branco e sete-barbas (litoral do MA)", periodo: "1º jan a 31 mai" },
+  { especie: "Peixes de água doce (rios do MA)", periodo: "Varia por bacia" },
+  { especie: "Lagosta", periodo: "Ver portaria vigente" },
   { especie: "Caranguejo-uçá (andada)", periodo: "Portaria anual" },
 ];
+const PLANILHA_DEFESOS_URL =
+  "https://www.gov.br/mpa/pt-br/assuntos/pesca/periodo-de-defeso-1/acesse-aqui-a-planilha-com-todos-os-defesos-vigentes";
 
 interface DefesoRgpGuideProps {
   onFilterCongresso: () => void;
@@ -61,8 +64,17 @@ export function DefesoRgpGuide({ onFilterCongresso, onFilterSeguroDefeso }: Defe
               ))}
             </ul>
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-              Normas básicas: RGP ativo há pelo menos 1 ano, REAP em dia, CadÚnico, biometria e conta Gov.br prata ou ouro. Prazo do pedido: de 30 dias antes até 90 dias depois do início do defeso.
+              Normas básicas: RGP há pelo menos 1 ano, REAP em dia (em 2026, o de 2025), CadÚnico, biometria e conta Gov.br. Prazo do pedido: de 30 dias antes até 90 dias depois do início do defeso (Codefat, out/2026).
             </p>
+            <a
+              href={PLANILHA_DEFESOS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+            >
+              Ver todas as datas na planilha oficial do MPA
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
           </div>
           <div className="mt-4 flex flex-col gap-2">
             <Link
@@ -89,7 +101,7 @@ export function DefesoRgpGuide({ onFilterCongresso, onFilterSeguroDefeso }: Defe
             </h3>
             <ol className="mt-3 list-decimal space-y-2 pl-4 text-sm text-muted-foreground">
               <li>Confira se seu RGP está ativo e com o REAP em dia no PesqBrasil.</li>
-              <li>Tenha CadÚnico atualizado, biometria e conta Gov.br (prata ou ouro).</li>
+              <li>Tenha CadÚnico atualizado, biometria cadastrada e conta Gov.br.</li>
               <li>Desde nov/2025, peça pela Carteira de Trabalho Digital ou Portal Emprega Brasil (MTE) — ou com apoio da sua colônia, sindicato ou associação.</li>
               <li>Carteira suspensa? Solicite revisão e reativação direto no portal do MPA.</li>
             </ol>
@@ -105,12 +117,12 @@ export function DefesoRgpGuide({ onFilterCongresso, onFilterSeguroDefeso }: Defe
               <ArrowUpRight className="h-4 w-4" />
             </a>
             <a
-              href="https://www.gov.br/pt-br/servicos/solicitar-seguro-defeso-pescador-artesanal"
+              href="https://empregabrasil.mte.gov.br/"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
             >
-              Entrevista do Defeso: datas e locais oficiais
+              Entrevista do Defeso: veja se foi convocado
               <ArrowUpRight className="h-4 w-4" />
             </a>
             <Link
@@ -156,4 +168,4 @@ export function DefesoRgpGuide({ onFilterCongresso, onFilterSeguroDefeso }: Defe
       </div>
     </section>
   );
-}
+}
