@@ -223,18 +223,34 @@ function PainelPropagandas() {
           </form>
         ) : (
           <form onSubmit={enviar} className="mt-6 space-y-4 rounded-2xl border border-border bg-card p-5">
-            <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border px-4 py-8 text-center text-sm hover:border-primary/50">
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => campoArquivo.current?.click()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") campoArquivo.current?.click();
+              }}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                const f = e.dataTransfer.files?.[0];
+                if (f) setArquivo(f);
+              }}
+              className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border px-4 py-8 text-center text-sm hover:border-primary/50"
+            >
               <ImagePlus className="h-8 w-8 text-primary" />
-              <span className="font-semibold">{arquivo ? arquivo.name : "Toque aqui para escolher a imagem ou o vídeo"}</span>
+              <span className="font-semibold">
+                {arquivo ? arquivo.name : "Clique aqui (ou arraste o arquivo) para escolher a imagem ou o vídeo"}
+              </span>
               {arquivo && <span className="text-muted-foreground">{formatarMB(arquivo.size)}</span>}
-              <input
-                ref={campoArquivo}
-                type="file"
-                accept={ACCEPT_ATTR}
-                className="sr-only"
-                onChange={(e) => setArquivo(e.target.files?.[0] ?? null)}
-              />
-            </label>
+            </div>
+            <input
+              ref={campoArquivo}
+              type="file"
+              accept={ACCEPT_ATTR}
+              onChange={(e) => setArquivo(e.target.files?.[0] ?? null)}
+              className="block w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-primary file:px-4 file:py-2 file:text-sm file:font-semibold file:text-primary-foreground"
+            />
 
             <input
               value={titulo}
