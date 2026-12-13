@@ -17,6 +17,7 @@ import { SiteAssistant } from "@/components/SiteAssistant";
 import { PortariasSearch } from "@/components/PortariasSearch";
 import { AcompanhamentoDefeso } from "@/components/AcompanhamentoDefeso";
 import { PropagandaSection } from "@/components/PropagandaSection";
+import { AnuncieAqui } from "@/components/AnuncieAqui";
 import { portariasQueryOptions } from "@/lib/portarias-query";
 import {
   CATEGORY_LABELS,
@@ -186,6 +187,7 @@ function RadarDaPescaHome() {
 
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <PropagandaSection />
+        <AnuncieAqui />
         <PortariasSearch />
         <AcompanhamentoDefeso />
         <section aria-label="Filtros e busca" className="flex flex-col gap-4 border-b border-border pb-6 md:flex-row md:items-center md:justify-between">
