@@ -228,6 +228,23 @@ export function parseRssXml(xml: string, options: { requireValidDate?: boolean }
   return items;
 }
 
+const PALAVRAS_DA_PESCA: string[] = [
+  "pesca", "pescas", "pescar", "pescou", "pescam", "pescaria", "pescarias", "pesque", "pesqueiro", "pesqueiros",
+  "pesqueira", "pesqueiras", "pescador", "pescadores", "pescadora", "pescadoras", "pescado", "pescados",
+  "peixe", "peixes", "defeso", "seguro defeso", "piracema", "rgp", "pesqbrasil", "aquicultura", "aquicultor",
+  "aquicultores", "piscicultura", "piscicultor", "piscicultores", "psicultura", "carcinicultura", "alevino",
+  "alevinos", "tilapia", "tilapias", "tambaqui", "pirarucu", "tucunare", "robalo", "tainha", "sardinha",
+  "atum", "pargo", "lagosta", "lagostas", "camarao", "camaroes", "caranguejo", "caranguejos", "caranguejo uca",
+  "marisco", "mariscos", "marisqueira", "marisqueiras", "mariscagem", "sururu", "ostra", "ostras", "polvo",
+  "polvos", "fisgado", "fisgada", "fisgou", "anzol", "tarrafa", "ministerio da pesca", "mpa", "piscicola",
+];
+
+/** A notícia é mesmo sobre pesca? Olha o título (e o resumo, quando ele não é o texto padrão). */
+export function isFishingArticle(article: Pick<FishingArticle, "title" | "summary">): boolean {
+  const resumoReal = article.summary.startsWith("Matéria publicada por") ? "" : article.summary;
+  return hasAny(normalizeText(`${article.title} ${resumoReal}`), PALAVRAS_DA_PESCA);
+}
+
 /** Chave para não repetir a mesma matéria vinda de buscas diferentes. */
 export function dedupeKey(title: string): string {
   return normalizeText(title).replace(/[^a-z0-9]/g, "").slice(0, 70);
@@ -275,7 +292,8 @@ export async function fetchFishingNews(): Promise<FishingNewsResponse> {
   );
 
   const all = results.flatMap((result) => (result.status === "fulfilled" ? result.value : []));
-  const fresh = selectFreshArticles(all);
+  // Só entra o que fala de pesca (antes passava Covid, posse do presidente, etc.).
+  const fresh = selectFreshArticles(all.filter(isFishingArticle));
 
   // Nada de notícia inventada: se a busca falhar, a página mostra que está sem notícias.
   return {

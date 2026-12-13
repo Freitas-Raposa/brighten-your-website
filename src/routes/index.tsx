@@ -99,6 +99,7 @@ function RadarDaPescaHome() {
   const { data, isFetching, refetch } = useSuspenseQuery(fishingNewsQueryOptions);
   const [selectedCategory, setSelectedCategory] = useState<NewsCategory>("todas");
   const [searchTerm, setSearchTerm] = useState("");
+  const [verMais, setVerMais] = useState(false);
 
   const { recentArticles, archivedCount, usingFallback } = useMemo(() => {
     const { recent, archived } = splitRecentAndArchivedArticles(data.articles);
@@ -325,7 +326,19 @@ function RadarDaPescaHome() {
                   onFilterSeguroDefeso={() => setSelectedCategory("seguro_defeso")}
                 />
 
-                {restArticles.length > 2 && (
+                {restArticles.length > 2 && !verMais && (
+                  <div className="flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setVerMais(true)}
+                      className="rounded-full border border-border bg-card px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-accent"
+                    >
+                      Ver mais notícias ({restArticles.length - 2})
+                    </button>
+                  </div>
+                )}
+
+                {restArticles.length > 2 && verMais && (
                   <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {restArticles.slice(2).map((article) => (
                     <a

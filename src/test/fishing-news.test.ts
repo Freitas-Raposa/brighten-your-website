@@ -123,3 +123,20 @@ describe("Radar da Pesca — atualização automática, Maranhão e portarias", 
     expect(classifyCategory("Pesca no mar aberto")).toBe("mar");
   });
 });
+
+import { isFishingArticle } from "@/lib/fishing-news.server";
+
+describe("Só notícia de pesca", () => {
+  const padrao = "Matéria publicada por X. Clique para ler a cobertura completa na fonte original.";
+  it("tira assunto que não é pesca", () => {
+    expect(isFishingArticle({ title: "Covid-19 já responde por 58% das mortes por síndromes respiratórias no País", summary: padrao })).toBe(false);
+    expect(isFishingArticle({ title: "Governo confirma mais 31 atrações musicais para a posse de Lula", summary: padrao })).toBe(false);
+    expect(isFishingArticle({ title: "Seguro-desemprego: entenda parcelas, regras e consulta oficial", summary: padrao })).toBe(false);
+  });
+  it("mantém notícia de pesca", () => {
+    expect(isFishingArticle({ title: "Camarão faz do Ceará o 3º maior produtor de pescado do país", summary: padrao })).toBe(true);
+    expect(isFishingArticle({ title: "Robalo de mais de 26 kg fisgado em Linhares", summary: padrao })).toBe(true);
+    expect(isFishingArticle({ title: "Murilo Galdino pode ser anunciado ministro da Pesca", summary: padrao })).toBe(true);
+    expect(isFishingArticle({ title: "Famílias cobram respostas sobre pescadores desaparecidos", summary: padrao })).toBe(true);
+  });
+});
