@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, X, ZoomIn } from "lucide-react";
+import { ArrowUpRight, Play, X, ZoomIn } from "lucide-react";
 
 import { urlDaMidia, type Propaganda } from "@/lib/propaganda";
 
@@ -19,6 +19,7 @@ export const propagandaQueryOptions = {
 export function PropagandaSection() {
   const { data } = useQuery(propagandaQueryOptions);
   const [aberta, setAberta] = useState<Propaganda | null>(null);
+  const [videoAberto, setVideoAberto] = useState<Propaganda | null>(null);
   const itens = data ?? [];
   if (itens.length === 0) return null;
 
@@ -29,27 +30,37 @@ export function PropagandaSection() {
     <section aria-label="Propaganda" className="mb-10 border-b border-border pb-10">
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Publicidade</p>
 
-      {videos.length > 0 && (
-        <div className={`mt-4 grid gap-5 ${videos.length > 1 ? "sm:grid-cols-2" : ""}`}>
+      {(imagens.length > 0 || videos.length > 0) && (
+        <div className="mt-5 grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {videos.map((v) => (
             <figure key={v.id} className="overflow-hidden rounded-2xl border border-border bg-card">
-              <video
-                src={urlDaMidia(v)}
-                controls
-                playsInline
-                preload="metadata"
-                className="mx-auto max-h-[70vh] w-full bg-black object-contain"
+              <button
+                type="button"
+                onClick={() => setVideoAberto(v)}
+                onContextMenu={bloquear}
+                aria-label={`Assistir: ${v.titulo || "vídeo"}`}
+                className="group relative block aspect-video w-full overflow-hidden bg-black"
               >
-                Seu navegador não consegue mostrar este vídeo.
-              </video>
+                <video
+                  src={`${urlDaMidia(v)}#t=1`}
+                  muted
+                  playsInline
+                  preload="metadata"
+                  tabIndex={-1}
+                  className="pointer-events-none h-full w-full object-cover"
+                />
+                <span className="absolute inset-0 flex items-center justify-center bg-black/25 transition-colors group-hover:bg-black/10">
+                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-primary shadow-lg transition-transform group-hover:scale-110">
+                    <Play className="ml-1 h-8 w-8 fill-current" />
+                  </span>
+                </span>
+                <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white">
+                  Assistir vídeo
+                </span>
+              </button>
               {(v.titulo || v.link) && <Legenda item={v} />}
             </figure>
           ))}
-        </div>
-      )}
-
-      {imagens.length > 0 && (
-        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {imagens.map((img) => (
             <figure key={img.id} className="overflow-hidden rounded-2xl border border-border bg-card">
               <button
@@ -71,6 +82,7 @@ export function PropagandaSection() {
       )}
 
       {aberta && <VisualizadorImagem item={aberta} aoFechar={() => setAberta(null)} />}
+      {videoAberto && <VisualizadorVideo item={videoAberto} aoFechar={() => setVideoAberto(null)} />}
     </section>
   );
 }
@@ -172,6 +184,51 @@ function VisualizadorImagem({ item, aoFechar }: { item: Propaganda; aoFechar: ()
       <p className="pointer-events-none absolute bottom-3 left-0 right-0 text-center text-xs text-white/70">
         Dois cliques para aumentar • toque fora para fechar
       </p>
+    </div>
+  );
+}
+
+/** Abre o vídeo grande, por cima da página, já tocando. Fecha no X, no Esc ou tocando fora. */
+function VisualizadorVideo({ item, aoFechar }: { item: Propaganda; aoFechar: () => void }) {
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => e.key === "Escape" && aoFechar();
+    window.addEventListener("keydown", tecla);
+    const antes = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", tecla);
+      document.body.style.overflow = antes;
+    };
+  }, [aoFechar]);
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={item.titulo || "Vídeo"}
+      onClick={aoFechar}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-3"
+    >
+      <button
+        type="button"
+        onClick={aoFechar}
+        aria-label="Fechar"
+        className="absolute right-3 top-3 z-10 rounded-full bg-white/15 p-2 text-white hover:bg-white/25"
+      >
+        <X className="h-6 w-6" />
+      </button>
+      <video
+        src={urlDaMidia(item)}
+        controls
+        autoPlay
+        playsInline
+        controlsList="nodownload"
+        onContextMenu={bloquear}
+        onClick={(e) => e.stopPropagation()}
+        className="max-h-[90vh] max-w-[96vw] rounded-lg bg-black"
+      >
+        Seu navegador não consegue mostrar este vídeo.
+      </video>
     </div>
   );
 }
