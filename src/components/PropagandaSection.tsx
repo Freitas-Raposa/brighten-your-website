@@ -1,5 +1,6 @@
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, X, ZoomIn } from "lucide-react";
 
 import { urlDaMidia, type Propaganda } from "@/lib/propaganda";
 
@@ -17,6 +18,7 @@ export const propagandaQueryOptions = {
 /** Área de propagandas da página inicial. Some sozinha quando não há nada enviado. */
 export function PropagandaSection() {
   const { data } = useQuery(propagandaQueryOptions);
+  const [aberta, setAberta] = useState<Propaganda | null>(null);
   const itens = data ?? [];
   if (itens.length === 0) return null;
 
@@ -48,36 +50,27 @@ export function PropagandaSection() {
 
       {imagens.length > 0 && (
         <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {imagens.map((img) => {
-            const figura = (
-              <>
-                <img
-                  src={urlDaMidia(img)}
-                  alt={img.titulo || "Propaganda"}
-                  loading="lazy"
-                  className="h-auto w-full bg-muted object-contain"
-                />
-                {(img.titulo || img.link) && <Legenda item={img} />}
-              </>
-            );
-            return img.link ? (
-              <a
-                key={img.id}
-                href={img.link}
-                target="_blank"
-                rel="noopener noreferrer sponsored"
-                className="group block overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/40"
+          {imagens.map((img) => (
+            <figure key={img.id} className="overflow-hidden rounded-2xl border border-border bg-card">
+              <button
+                type="button"
+                onClick={() => setAberta(img)}
+                onContextMenu={bloquear}
+                aria-label={`Ver maior: ${img.titulo || "propaganda"}`}
+                className="group relative block w-full cursor-zoom-in"
               >
-                {figura}
-              </a>
-            ) : (
-              <figure key={img.id} className="overflow-hidden rounded-2xl border border-border bg-card">
-                {figura}
-              </figure>
-            );
-          })}
+                <ImagemProtegida item={img} className="h-auto w-full bg-muted object-contain" />
+                <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white opacity-90">
+                  <ZoomIn className="h-3.5 w-3.5" /> Ver maior
+                </span>
+              </button>
+              {(img.titulo || img.link) && <Legenda item={img} />}
+            </figure>
+          ))}
         </div>
       )}
+
+      {aberta && <VisualizadorImagem item={aberta} aoFechar={() => setAberta(null)} />}
     </section>
   );
 }
@@ -95,8 +88,7 @@ function Legenda({ item }: { item: Propaganda }) {
     </>
   );
   const classe = "flex items-center justify-between gap-3 px-4 py-3 text-sm";
-  // Na imagem com link o cartão inteiro já é o link; no vídeo, só a legenda.
-  if (item.tipo === "video" && item.link) {
+  if (item.link) {
     return (
       <a href={item.link} target="_blank" rel="noopener noreferrer sponsored" className={`${classe} hover:bg-accent`}>
         {conteudo}
@@ -104,4 +96,82 @@ function Legenda({ item }: { item: Propaganda }) {
     );
   }
   return <div className={classe}>{conteudo}</div>;
+}
+
+const bloquear = (e: { preventDefault: () => void }) => e.preventDefault();
+
+/** Imagem sem menu de "salvar", sem arrastar e sem segurar o dedo para baixar. */
+function ImagemProtegida({ item, className, style }: { item: Propaganda; className: string; style?: React.CSSProperties }) {
+  return (
+    <span className="relative block select-none" onContextMenu={bloquear} style={{ WebkitTouchCallout: "none" }}>
+      <img
+        src={urlDaMidia(item)}
+        alt={item.titulo || "Propaganda"}
+        loading="lazy"
+        draggable={false}
+        onDragStart={bloquear}
+        onContextMenu={bloquear}
+        className={`pointer-events-none select-none ${className}`}
+        style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none", ...style }}
+      />
+      {/* camada transparente por cima: o clique pega nela, não na imagem */}
+      <span aria-hidden className="absolute inset-0" />
+    </span>
+  );
+}
+
+/** Mostra a imagem grande. Dois cliques aumentam (zoom); dois cliques de novo voltam. */
+function VisualizadorImagem({ item, aoFechar }: { item: Propaganda; aoFechar: () => void }) {
+  const [zoom, setZoom] = useState(false);
+  const [origem, setOrigem] = useState("50% 50%");
+
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => e.key === "Escape" && aoFechar();
+    window.addEventListener("keydown", tecla);
+    const antes = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", tecla);
+      document.body.style.overflow = antes;
+    };
+  }, [aoFechar]);
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={item.titulo || "Propaganda"}
+      onClick={aoFechar}
+      onContextMenu={bloquear}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 select-none"
+      style={{ touchAction: "manipulation" }}
+    >
+      <button
+        type="button"
+        onClick={aoFechar}
+        aria-label="Fechar"
+        className="absolute right-3 top-3 z-10 rounded-full bg-white/15 p-2 text-white hover:bg-white/25"
+      >
+        <X className="h-6 w-6" />
+      </button>
+      <div
+        onClick={(e) => e.stopPropagation()}
+        onDoubleClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          setOrigem(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`);
+          setZoom((z) => !z);
+        }}
+        className={`max-h-[92vh] max-w-[96vw] overflow-hidden ${zoom ? "cursor-zoom-out" : "cursor-zoom-in"}`}
+      >
+        <ImagemProtegida
+          item={item}
+          className="max-h-[92vh] max-w-[96vw] object-contain transition-transform duration-200"
+          style={{ transform: zoom ? "scale(2)" : "scale(1)", transformOrigin: origem }}
+        />
+      </div>
+      <p className="pointer-events-none absolute bottom-3 left-0 right-0 text-center text-xs text-white/70">
+        Dois cliques para aumentar • toque fora para fechar
+      </p>
+    </div>
+  );
 }
