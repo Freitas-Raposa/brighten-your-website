@@ -10,21 +10,34 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ArquivoRouteImport } from './routes/arquivo'
+import { Route as ApiPropagandaRouteImport } from './routes/api.propaganda'
 import { Route as EntrevistaSeguroDefesoIndexRouteImport } from './routes/entrevista-seguro-defeso.index'
 import { Route as EntrevistaSeguroDefesoCidadeRouteImport } from './routes/entrevista-seguro-defeso.$cidade'
 import { Route as GuiaRgpSuspensoReativacaoRouteImport } from './routes/guia.rgp-suspenso-reativacao'
 import { Route as GuiaSeguroDefesoBrasilRouteImport } from './routes/guia.seguro-defeso-brasil'
 import { Route as GuiaSeguroDefesoMaranhaoRouteImport } from './routes/guia.seguro-defeso-maranhao'
+import { Route as MidiaArquivoRouteImport } from './routes/midia.$arquivo'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ArquivoRoute = ArquivoRouteImport.update({
   id: '/arquivo',
   path: '/arquivo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPropagandaRoute = ApiPropagandaRouteImport.update({
+  id: '/api/propaganda',
+  path: '/api/propaganda',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EntrevistaSeguroDefesoIndexRoute =
@@ -56,72 +69,98 @@ const GuiaSeguroDefesoMaranhaoRoute =
     path: '/guia/seguro-defeso-maranhao',
     getParentRoute: () => rootRouteImport,
   } as any)
+const MidiaArquivoRoute = MidiaArquivoRouteImport.update({
+  id: '/midia/$arquivo',
+  path: '/midia/$arquivo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/arquivo': typeof ArquivoRoute
+  '/api/propaganda': typeof ApiPropagandaRoute
   '/entrevista-seguro-defeso/$cidade': typeof EntrevistaSeguroDefesoCidadeRoute
   '/guia/rgp-suspenso-reativacao': typeof GuiaRgpSuspensoReativacaoRoute
   '/guia/seguro-defeso-brasil': typeof GuiaSeguroDefesoBrasilRoute
   '/guia/seguro-defeso-maranhao': typeof GuiaSeguroDefesoMaranhaoRoute
+  '/midia/$arquivo': typeof MidiaArquivoRoute
   '/entrevista-seguro-defeso/': typeof EntrevistaSeguroDefesoIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/arquivo': typeof ArquivoRoute
+  '/api/propaganda': typeof ApiPropagandaRoute
   '/entrevista-seguro-defeso/$cidade': typeof EntrevistaSeguroDefesoCidadeRoute
   '/guia/rgp-suspenso-reativacao': typeof GuiaRgpSuspensoReativacaoRoute
   '/guia/seguro-defeso-brasil': typeof GuiaSeguroDefesoBrasilRoute
   '/guia/seguro-defeso-maranhao': typeof GuiaSeguroDefesoMaranhaoRoute
+  '/midia/$arquivo': typeof MidiaArquivoRoute
   '/entrevista-seguro-defeso': typeof EntrevistaSeguroDefesoIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/arquivo': typeof ArquivoRoute
+  '/api/propaganda': typeof ApiPropagandaRoute
   '/entrevista-seguro-defeso/$cidade': typeof EntrevistaSeguroDefesoCidadeRoute
   '/guia/rgp-suspenso-reativacao': typeof GuiaRgpSuspensoReativacaoRoute
   '/guia/seguro-defeso-brasil': typeof GuiaSeguroDefesoBrasilRoute
   '/guia/seguro-defeso-maranhao': typeof GuiaSeguroDefesoMaranhaoRoute
+  '/midia/$arquivo': typeof MidiaArquivoRoute
   '/entrevista-seguro-defeso/': typeof EntrevistaSeguroDefesoIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/arquivo'
+    | '/api/propaganda'
     | '/entrevista-seguro-defeso/$cidade'
     | '/guia/rgp-suspenso-reativacao'
     | '/guia/seguro-defeso-brasil'
     | '/guia/seguro-defeso-maranhao'
+    | '/midia/$arquivo'
     | '/entrevista-seguro-defeso/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/arquivo'
+    | '/api/propaganda'
     | '/entrevista-seguro-defeso/$cidade'
     | '/guia/rgp-suspenso-reativacao'
     | '/guia/seguro-defeso-brasil'
     | '/guia/seguro-defeso-maranhao'
+    | '/midia/$arquivo'
     | '/entrevista-seguro-defeso'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/arquivo'
+    | '/api/propaganda'
     | '/entrevista-seguro-defeso/$cidade'
     | '/guia/rgp-suspenso-reativacao'
     | '/guia/seguro-defeso-brasil'
     | '/guia/seguro-defeso-maranhao'
+    | '/midia/$arquivo'
     | '/entrevista-seguro-defeso/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   ArquivoRoute: typeof ArquivoRoute
+  ApiPropagandaRoute: typeof ApiPropagandaRoute
   EntrevistaSeguroDefesoCidadeRoute: typeof EntrevistaSeguroDefesoCidadeRoute
   GuiaRgpSuspensoReativacaoRoute: typeof GuiaRgpSuspensoReativacaoRoute
   GuiaSeguroDefesoBrasilRoute: typeof GuiaSeguroDefesoBrasilRoute
   GuiaSeguroDefesoMaranhaoRoute: typeof GuiaSeguroDefesoMaranhaoRoute
+  MidiaArquivoRoute: typeof MidiaArquivoRoute
   EntrevistaSeguroDefesoIndexRoute: typeof EntrevistaSeguroDefesoIndexRoute
 }
 
@@ -134,11 +173,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/arquivo': {
       id: '/arquivo'
       path: '/arquivo'
       fullPath: '/arquivo'
       preLoaderRoute: typeof ArquivoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/propaganda': {
+      id: '/api/propaganda'
+      path: '/api/propaganda'
+      fullPath: '/api/propaganda'
+      preLoaderRoute: typeof ApiPropagandaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/entrevista-seguro-defeso/': {
@@ -176,16 +229,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuiaSeguroDefesoMaranhaoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/midia/$arquivo': {
+      id: '/midia/$arquivo'
+      path: '/midia/$arquivo'
+      fullPath: '/midia/$arquivo'
+      preLoaderRoute: typeof MidiaArquivoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   ArquivoRoute: ArquivoRoute,
+  ApiPropagandaRoute: ApiPropagandaRoute,
   EntrevistaSeguroDefesoCidadeRoute: EntrevistaSeguroDefesoCidadeRoute,
   GuiaRgpSuspensoReativacaoRoute: GuiaRgpSuspensoReativacaoRoute,
   GuiaSeguroDefesoBrasilRoute: GuiaSeguroDefesoBrasilRoute,
   GuiaSeguroDefesoMaranhaoRoute: GuiaSeguroDefesoMaranhaoRoute,
+  MidiaArquivoRoute: MidiaArquivoRoute,
   EntrevistaSeguroDefesoIndexRoute: EntrevistaSeguroDefesoIndexRoute,
 }
 export const routeTree = rootRouteImport
