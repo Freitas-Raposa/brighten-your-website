@@ -8,9 +8,10 @@ import { sugestoesDeBusca } from "@/lib/busca";
 import { formatPublishedDate } from "@/lib/fishing-news";
 
 // Datas da planilha oficial de defesos vigentes do MPA (conferida em 09/12/2026).
-const DEFESO_PERIODS = [
+// Só estes 4 defesos pagam o Seguro-Defeso no Maranhão.
+const DEFESOS_QUE_PAGAM = [
   {
-    especie: "Camarão rosa, branco e sete-barbas (MA) — Portaria 75/2017",
+    especie: "Camarão rosa, branco e sete-barbas (MA) — Portaria Interministerial 75/2017",
     periodo: "1º jan a 31 mai",
   },
   {
@@ -18,7 +19,10 @@ const DEFESO_PERIODS = [
     periodo: "1º dez a 30 mar",
   },
   { especie: "Bacia do Parnaíba — IN MMA 40/2005", periodo: "15 nov a 16 mar" },
-  { especie: "Bacia Tocantins e Gurupi — INI 13/2011", periodo: "1º nov a 28 fev" },
+  { especie: "Bacia Tocantins e Gurupi — IN 13/2011", periodo: "1º nov a 28 fev" },
+];
+// Respeitar é obrigatório, mas não geram o pagamento do Seguro-Defeso.
+const OUTROS_DEFESOS = [
   { especie: "Lagosta — Portaria SAP/MAPA 221/2021", periodo: "1º nov a 30 abr" },
   { especie: "Caranguejo-uçá (andada)", periodo: "Portaria anual" },
 ];
@@ -234,19 +238,18 @@ export function DefesoRgpGuide({ onFilterCongresso, onFilterSeguroDefeso }: Defe
           </summary>
           <div className="mt-2 flex flex-col">
             <div>
-              <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-                {DEFESO_PERIODS.map((item) => (
-                  <li
-                    key={item.especie}
-                    className="flex items-baseline justify-between gap-2 border-b border-border/60 pb-1.5 last:border-0"
-                  >
-                    <span className="font-medium text-card-foreground">{item.especie}</span>
-                    <span className="shrink-0 text-xs font-semibold text-primary">
-                      {item.periodo}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <h3 className="mt-3 text-sm font-bold text-card-foreground">
+                Defesos que pagam o Seguro-Defeso no Maranhão
+              </h3>
+              <ListaDefesos itens={DEFESOS_QUE_PAGAM} />
+              <h3 className="mt-5 text-sm font-bold text-card-foreground">
+                Outros defesos (não pagam o Seguro-Defeso)
+              </h3>
+              <ListaDefesos itens={OUTROS_DEFESOS} />
+              <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs font-medium leading-relaxed text-amber-900">
+                Respeitar esses defesos continua obrigatório, mas eles não geram o pagamento do
+                Seguro-Defeso.
+              </p>
               <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
                 Normas básicas: RGP há pelo menos 1 ano, REAP em dia (em 2026, o de 2025), CadÚnico,
                 biometria e conta Gov.br. Prazo do pedido: de 30 dias antes até 90 dias depois do
@@ -328,5 +331,21 @@ export function DefesoRgpGuide({ onFilterCongresso, onFilterSeguroDefeso }: Defe
         </details>
       </div>
     </section>
+  );
+}
+
+function ListaDefesos({ itens }: { itens: { especie: string; periodo: string }[] }) {
+  return (
+    <ul className="mt-2 space-y-2 text-sm text-muted-foreground">
+      {itens.map((item) => (
+        <li
+          key={item.especie}
+          className="flex items-baseline justify-between gap-2 border-b border-border/60 pb-1.5 last:border-0"
+        >
+          <span className="font-medium text-card-foreground">{item.especie}</span>
+          <span className="shrink-0 text-xs font-semibold text-primary">{item.periodo}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

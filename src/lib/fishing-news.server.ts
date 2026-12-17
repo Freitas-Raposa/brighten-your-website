@@ -2,6 +2,7 @@ import {
   MAX_NEWS_AGE_DAYS,
   isOfficialSource,
   sortNewestFirst,
+  splitRecentAndArchivedArticles,
   type NewsCategory,
 } from "./fishing-news";
 
@@ -64,6 +65,9 @@ const BASE_FEEDS = [
  * atrás. O operador "when:" limita a busca aos últimos dias.
  */
 export const RSS_RECENCY = "when:14d";
+
+export const MAX_RECENT_ARTICLES = 120;
+export const MAX_ARCHIVED_ARTICLES = 200;
 
 export function withRecency(feedUrl: string): string {
   const url = new URL(feedUrl);
@@ -295,9 +299,14 @@ export async function fetchFishingNews(): Promise<FishingNewsResponse> {
   // Só entra o que fala de pesca (antes passava Covid, posse do presidente, etc.).
   const fresh = selectFreshArticles(all.filter(isFishingArticle));
 
+  // Antes cortava em 120 no total: com muita notícia nova, o arquivo (/arquivo) ficava vazio.
+  // Agora guarda até 120 recentes E até 200 anteriores, separadas.
+  const { recent, archived } = splitRecentAndArchivedArticles(fresh);
+  const articles = [...recent.slice(0, MAX_RECENT_ARTICLES), ...archived.slice(0, MAX_ARCHIVED_ARTICLES)];
+
   // Nada de notícia inventada: se a busca falhar, a página mostra que está sem notícias.
   return {
-    articles: fresh.slice(0, 120),
+    articles,
     fetchedAt: new Date().toISOString(),
     isLive: results.some((result) => result.status === "fulfilled"),
   };

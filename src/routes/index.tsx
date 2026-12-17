@@ -134,7 +134,7 @@ function RadarDaPescaHome() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="relative min-h-[58vh] w-full overflow-hidden">
+      <header className="relative min-h-[34vh] w-full overflow-hidden sm:min-h-[48vh]">
         <img
           src={heroImage}
           alt="Pescador lançando tarrafa no rio ao pôr do sol com barcos de madeira"
@@ -144,7 +144,7 @@ function RadarDaPescaHome() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-hero-overlay/90 via-hero-overlay/45 to-hero-overlay/30" />
 
-        <div className="relative mx-auto flex min-h-[58vh] max-w-6xl flex-col justify-between px-4 py-6 sm:px-6 lg:px-8">
+        <div className="relative mx-auto flex min-h-[34vh] max-w-6xl flex-col justify-between px-4 py-5 sm:min-h-[48vh] sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-4">
             <span className="font-display text-lg font-bold tracking-tight text-hero-foreground">
               Radar da Pesca
@@ -170,30 +170,23 @@ function RadarDaPescaHome() {
             </div>
           </div>
 
-          <div className="max-w-2xl pb-8 pt-16">
+          <div className="max-w-2xl pb-4 pt-8 sm:pb-8 sm:pt-16">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sunset">
               Portal de Notícias
             </p>
-            <h1 className="mt-3 text-5xl font-bold leading-[1.05] tracking-tight text-hero-foreground sm:text-6xl lg:text-7xl">
+            <h1 className="mt-2 text-4xl font-bold leading-[1.05] tracking-tight text-hero-foreground sm:text-6xl lg:text-7xl">
               Radar da Pesca
             </h1>
-            <p className="mt-4 text-base leading-relaxed text-hero-foreground/85 sm:text-lg">
+            <p className="mt-3 text-sm leading-relaxed text-hero-foreground/85 sm:text-lg">
               Notícias da pesca de todo o Brasil — Seguro-Defeso, RGP, leis na Câmara e no Senado, piscicultura e pesca esportiva — com destaque para o Maranhão.
             </p>
           </div>
         </div>
       </header>
 
-      <AquaCadastroBanner />
-
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-        <PropagandaSection />
-        <AnuncieAqui />
-        <AjudaPescador />
-        <PortariasSearch />
-        <AcompanhamentoDefeso />
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
         <section aria-label="Filtros e busca" className="flex flex-col gap-4 border-b border-border pb-6 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-wrap gap-2">
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
             {CATEGORY_ORDER.map((category) => {
               const active = selectedCategory === category;
               return (
@@ -201,7 +194,7 @@ function RadarDaPescaHome() {
                   key={category}
                   type="button"
                   onClick={() => setSelectedCategory(category)}
-                  className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                  className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                     active
                       ? "bg-primary text-primary-foreground"
                       : "bg-secondary text-secondary-foreground hover:bg-accent"
@@ -325,13 +318,8 @@ function RadarDaPescaHome() {
                   <AquaCadastroCard />
                 </div>
 
-                <DefesoRgpGuide
-                  onFilterCongresso={() => setSelectedCategory("congresso")}
-                  onFilterSeguroDefeso={() => setSelectedCategory("seguro_defeso")}
-                />
-
                 {restArticles.length > 2 && !verMais && (
-                  <div className="flex justify-center">
+                  <div className="mt-6 flex justify-center">
                     <button
                       type="button"
                       onClick={() => setVerMais(true)}
@@ -343,7 +331,7 @@ function RadarDaPescaHome() {
                 )}
 
                 {restArticles.length > 2 && verMais && (
-                  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {restArticles.slice(2).map((article) => (
                     <a
                       key={article.id}
@@ -381,13 +369,15 @@ function RadarDaPescaHome() {
           </>
         )}
 
-        {restArticles.length === 0 && (
-          <DefesoRgpGuide
-            onFilterCongresso={() => setSelectedCategory("congresso")}
-            onFilterSeguroDefeso={() => setSelectedCategory("seguro_defeso")}
-          />
-        )}
+        <DefesoRgpGuide
+          onFilterCongresso={() => setSelectedCategory("congresso")}
+          onFilterSeguroDefeso={() => setSelectedCategory("seguro_defeso")}
+        />
+        <AjudaPescador />
+        <AcompanhamentoDefeso />
+        <PortariasSearch />
 
+        {archivedCount > 0 && (
         <section aria-label="Arquivo de notícias anteriores" className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border border-border bg-card p-6 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-lg font-bold text-card-foreground">Notícias anteriores</h2>
@@ -400,18 +390,29 @@ function RadarDaPescaHome() {
             className="inline-flex shrink-0 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
           >
             <History className="h-4 w-4" />
-            Ver notícias anteriores{archivedCount > 0 ? ` (${archivedCount})` : ""}
+            Ver notícias anteriores ({archivedCount})
           </Link>
         </section>
+        )}
+
+        {/* Publicidade fica depois das notícias e da ajuda ao pescador. */}
+        <div className="mt-12 border-t border-border pt-8">
+          <PropagandaSection />
+          <AnuncieAqui />
+        </div>
       </main>
+
+      <AquaCadastroBanner />
 
       <footer className="mt-12 border-t border-border bg-muted/40">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-3 px-4 py-6 pb-20 text-xs text-muted-foreground sm:flex-row sm:items-center sm:px-6 sm:pb-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <p className="font-medium text-foreground">Radar da Pesca</p>
-            <Link to="/arquivo" className="font-medium text-primary hover:underline">
-              Notícias anteriores
-            </Link>
+            {archivedCount > 0 && (
+              <Link to="/arquivo" className="font-medium text-primary hover:underline">
+                Notícias anteriores
+              </Link>
+            )}
             <a
               href={AQUACADASTRO_URL}
               target="_blank"
