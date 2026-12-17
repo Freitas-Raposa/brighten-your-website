@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, BookOpen, History, RefreshCw, Search } from "lucide-react";
+import { ArrowUpRight, BookOpen, CheckCircle2, History, RefreshCw, Search } from "lucide-react";
 import heroImage from "@/assets/radar-pesca-hero.jpg";
 import {
   ADVERTISE_WHATSAPP_URL,
@@ -20,6 +20,8 @@ import { PropagandaSection } from "@/components/PropagandaSection";
 import { AnuncieAqui } from "@/components/AnuncieAqui";
 import { AjudaPescador } from "@/components/AjudaPescador";
 import { portariasQueryOptions } from "@/lib/portarias-query";
+import { explicacoesQueryOptions } from "@/lib/explicacao-query";
+import { dataBR, type Explicacao } from "@/lib/explicacao";
 import {
   CATEGORY_LABELS,
   CATEGORY_ORDER,
@@ -41,6 +43,7 @@ export const Route = createFileRoute("/")({
     await Promise.all([
       context.queryClient.ensureQueryData(fishingNewsQueryOptions),
       context.queryClient.ensureQueryData(portariasQueryOptions()),
+      context.queryClient.ensureQueryData(explicacoesQueryOptions),
     ]);
   },
   head: () => ({
@@ -99,6 +102,8 @@ export const Route = createFileRoute("/")({
 
 function RadarDaPescaHome() {
   const { data, isFetching, refetch } = useSuspenseQuery(fishingNewsQueryOptions);
+  const { data: explicacoes } = useSuspenseQuery(explicacoesQueryOptions);
+  const explicacaoPorUrl = useMemo(() => new Map(explicacoes.map((e) => [e.url, e])), [explicacoes]);
   const [selectedCategory, setSelectedCategory] = useState<NewsCategory>("todas");
   const [searchTerm, setSearchTerm] = useState("");
   const [verMais, setVerMais] = useState(false);
@@ -287,6 +292,9 @@ function RadarDaPescaHome() {
                   <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </a>
+              {explicacaoPorUrl.get(featured.url) && (
+                <CaixaExplicacao explicacao={explicacaoPorUrl.get(featured.url)!} />
+              )}
               {temGuia(featured.category) && <LinkGuia />}
             </section>
 
@@ -304,7 +312,7 @@ function RadarDaPescaHome() {
 
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   {restArticles.slice(0, 2).map((article) => (
-                    <NewsCard key={article.id} article={article} />
+                    <NewsCard key={article.id} article={article} explicacao={explicacaoPorUrl.get(article.url)} />
                   ))}
 
                   <AquaCadastroCard />
@@ -325,7 +333,7 @@ function RadarDaPescaHome() {
                 {restArticles.length > 2 && verMais && (
                   <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {restArticles.slice(2).map((article) => (
-                      <NewsCard key={article.id} article={article} />
+                      <NewsCard key={article.id} article={article} explicacao={explicacaoPorUrl.get(article.url)} />
                     ))}
                   </div>
                 )}
@@ -437,7 +445,42 @@ function LinkGuia() {
   );
 }
 
-function NewsCard({ article }: { article: Article }) {
+/** Quadro "Explicação do Radar" (Tarefa 2): o que muda, o que não muda, o que fazer e a fonte oficial. */
+function CaixaExplicacao({ explicacao: e }: { explicacao: Explicacao }) {
+  return (
+    <div className="mt-4 overflow-hidden rounded-2xl border-2 border-primary bg-card">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 bg-primary px-4 py-2.5 text-primary-foreground">
+        <span className="font-bold">Explicação do Radar</span>
+        <span className="text-xs text-primary-foreground/85">conferido em {dataBR(e.conferidoEm)}</span>
+      </div>
+      <dl className="divide-y divide-border px-4 py-1 text-base leading-relaxed">
+        <div className="py-3">
+          <dt className="text-xs font-bold uppercase tracking-wider text-primary">O que muda</dt>
+          <dd className="mt-1 whitespace-pre-line">{e.oQueMuda}</dd>
+        </div>
+        <div className="py-3">
+          <dt className="text-xs font-bold uppercase tracking-wider text-primary">O que não muda</dt>
+          <dd className="mt-1 whitespace-pre-line">{e.oQueNaoMuda}</dd>
+        </div>
+        <div className="my-2 rounded-xl border-0 bg-accent px-3 py-3 text-accent-foreground">
+          <dt className="text-xs font-bold uppercase tracking-wider">O que fazer agora</dt>
+          <dd className="mt-1 whitespace-pre-line">{e.oQueFazer}</dd>
+        </div>
+        <div className="py-3">
+          <dt className="text-xs font-bold uppercase tracking-wider text-primary">Fonte oficial</dt>
+          <dd className="mt-1">
+            {e.fonte}, {dataBR(e.dataFonte)} —{" "}
+            <a href={e.linkFonte} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">
+              abrir documento oficial ↗
+            </a>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  );
+}
+
+function NewsCard({ article, explicacao }: { article: Article; explicacao?: Explicacao }) {
   return (
     <div className="flex flex-col">
       <a
@@ -467,6 +510,15 @@ function NewsCard({ article }: { article: Article }) {
           <ArrowUpRight className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </div>
       </a>
+      {explicacao && (
+        <details className="mt-2">
+          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground">
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            Explicado pelo Radar — toque para ver
+          </summary>
+          <CaixaExplicacao explicacao={explicacao} />
+        </details>
+      )}
       {temGuia(article.category) && <LinkGuia />}
     </div>
   );

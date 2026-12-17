@@ -188,6 +188,14 @@ function PainelPropagandas() {
           )}
         </div>
 
+        <Link
+          to="/admin-explicacoes"
+          className="mt-6 flex items-center justify-between gap-3 rounded-2xl border-2 border-sunset/60 bg-card px-5 py-4 text-sm font-semibold hover:bg-accent"
+        >
+          <span>Explicações do Radar — escrever o que muda, o que não muda e o que fazer em cada notícia</span>
+          <span className="shrink-0 text-primary">Abrir →</span>
+        </Link>
+
         <h1 className="mt-6 text-3xl font-bold">Painel de propagandas</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Envie imagens (até {LIMITES.imagem.maxArquivos}, com até {formatarMB(LIMITES.imagem.maxBytes)} cada) e vídeos

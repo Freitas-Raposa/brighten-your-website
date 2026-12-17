@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ArquivoRouteImport } from './routes/arquivo'
+import { Route as ApiExplicacaoRouteImport } from './routes/api.explicacao'
+import { Route as AdminExplicacoesRouteImport } from './routes/admin-explicacoes'
 import { Route as SeguroDefesoRouteImport } from './routes/seguro-defeso'
 import { Route as ApiPropagandaRouteImport } from './routes/api.propaganda'
 import { Route as EntrevistaSeguroDefesoIndexRouteImport } from './routes/entrevista-seguro-defeso.index'
@@ -39,6 +41,16 @@ const ArquivoRoute = ArquivoRouteImport.update({
 const SeguroDefesoRoute = SeguroDefesoRouteImport.update({
   id: '/seguro-defeso',
   path: '/seguro-defeso',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminExplicacoesRoute = AdminExplicacoesRouteImport.update({
+  id: '/admin-explicacoes',
+  path: '/admin-explicacoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiExplicacaoRoute = ApiExplicacaoRouteImport.update({
+  id: '/api/explicacao',
+  path: '/api/explicacao',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPropagandaRoute = ApiPropagandaRouteImport.update({
@@ -85,6 +97,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/arquivo': typeof ArquivoRoute
+  '/api/explicacao': typeof ApiExplicacaoRoute
+  '/admin-explicacoes': typeof AdminExplicacoesRoute
   '/seguro-defeso': typeof SeguroDefesoRoute
   '/api/propaganda': typeof ApiPropagandaRoute
   '/entrevista-seguro-defeso/$cidade': typeof EntrevistaSeguroDefesoCidadeRoute
@@ -98,6 +112,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/arquivo': typeof ArquivoRoute
+  '/api/explicacao': typeof ApiExplicacaoRoute
+  '/admin-explicacoes': typeof AdminExplicacoesRoute
   '/seguro-defeso': typeof SeguroDefesoRoute
   '/api/propaganda': typeof ApiPropagandaRoute
   '/entrevista-seguro-defeso/$cidade': typeof EntrevistaSeguroDefesoCidadeRoute
@@ -112,6 +128,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/arquivo': typeof ArquivoRoute
+  '/api/explicacao': typeof ApiExplicacaoRoute
+  '/admin-explicacoes': typeof AdminExplicacoesRoute
   '/seguro-defeso': typeof SeguroDefesoRoute
   '/api/propaganda': typeof ApiPropagandaRoute
   '/entrevista-seguro-defeso/$cidade': typeof EntrevistaSeguroDefesoCidadeRoute
@@ -127,6 +145,8 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/arquivo'
+    | '/api/explicacao'
+    | '/admin-explicacoes'
     | '/seguro-defeso'
     | '/api/propaganda'
     | '/entrevista-seguro-defeso/$cidade'
@@ -140,6 +160,8 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/arquivo'
+    | '/api/explicacao'
+    | '/admin-explicacoes'
     | '/seguro-defeso'
     | '/api/propaganda'
     | '/entrevista-seguro-defeso/$cidade'
@@ -153,6 +175,8 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/arquivo'
+    | '/api/explicacao'
+    | '/admin-explicacoes'
     | '/seguro-defeso'
     | '/api/propaganda'
     | '/entrevista-seguro-defeso/$cidade'
@@ -167,6 +191,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   ArquivoRoute: typeof ArquivoRoute
+  ApiExplicacaoRoute: typeof ApiExplicacaoRoute
+  AdminExplicacoesRoute: typeof AdminExplicacoesRoute
   SeguroDefesoRoute: typeof SeguroDefesoRoute
   ApiPropagandaRoute: typeof ApiPropagandaRoute
   EntrevistaSeguroDefesoCidadeRoute: typeof EntrevistaSeguroDefesoCidadeRoute
@@ -205,6 +231,20 @@ declare module '@tanstack/react-router' {
       path: '/seguro-defeso'
       fullPath: '/seguro-defeso'
       preLoaderRoute: typeof SeguroDefesoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-explicacoes': {
+      id: '/admin-explicacoes'
+      path: '/admin-explicacoes'
+      fullPath: '/admin-explicacoes'
+      preLoaderRoute: typeof AdminExplicacoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/explicacao': {
+      id: '/api/explicacao'
+      path: '/api/explicacao'
+      fullPath: '/api/explicacao'
+      preLoaderRoute: typeof ApiExplicacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/propaganda': {
@@ -263,6 +303,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   ArquivoRoute: ArquivoRoute,
+  ApiExplicacaoRoute: ApiExplicacaoRoute,
+  AdminExplicacoesRoute: AdminExplicacoesRoute,
   SeguroDefesoRoute: SeguroDefesoRoute,
   ApiPropagandaRoute: ApiPropagandaRoute,
   EntrevistaSeguroDefesoCidadeRoute: EntrevistaSeguroDefesoCidadeRoute,
