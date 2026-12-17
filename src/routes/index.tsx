@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, History, RefreshCw, Search } from "lucide-react";
+import { ArrowUpRight, BookOpen, History, RefreshCw, Search } from "lucide-react";
 import heroImage from "@/assets/radar-pesca-hero.jpg";
 import {
   ADVERTISE_WHATSAPP_URL,
@@ -219,6 +219,24 @@ function RadarDaPescaHome() {
           </div>
         </section>
 
+        <Link
+          to="/seguro-defeso"
+          className="mt-6 flex items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/5 px-5 py-4 transition-colors hover:bg-primary/10"
+        >
+          <span className="flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+              <BookOpen className="h-5 w-5" />
+            </span>
+            <span>
+              <span className="block text-base font-bold text-foreground">Guia completo do Seguro-Defeso</span>
+              <span className="block text-sm text-muted-foreground">
+                Quem tem direito, documentos, prazo para pedir, recurso e por que não recebi
+              </span>
+            </span>
+          </span>
+          <ArrowUpRight className="h-5 w-5 shrink-0 text-primary" />
+        </Link>
+
         {!featured ? (
           <section className="py-16 text-center">
             <h2 className="text-2xl font-bold text-foreground">Nenhuma notícia encontrada</h2>
@@ -269,6 +287,7 @@ function RadarDaPescaHome() {
                   <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </a>
+              {temGuia(featured.category) && <LinkGuia />}
             </section>
 
             {restArticles.length > 0 && (
@@ -285,34 +304,7 @@ function RadarDaPescaHome() {
 
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   {restArticles.slice(0, 2).map((article) => (
-                    <a
-                      key={article.id}
-                      href={article.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex flex-col justify-between rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/40"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                          <span className="font-semibold text-primary">
-                            {CATEGORY_LABELS[article.category]}
-                            {article.official && " • Fonte oficial"}
-                          </span>
-                          <span>{formatPublishedDate(article.publishedAt)}</span>
-                        </div>
-                        <h3 className="mt-3 text-lg font-bold leading-snug text-card-foreground transition-colors group-hover:text-primary">
-                          {article.title}
-                        </h3>
-                        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-                          {article.summary}
-                        </p>
-                      </div>
-
-                      <div className="mt-5 flex items-center justify-between border-t border-border/70 pt-3 text-xs font-medium text-muted-foreground">
-                        <span className="truncate">{article.source}</span>
-                        <ArrowUpRight className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </div>
-                    </a>
+                    <NewsCard key={article.id} article={article} />
                   ))}
 
                   <AquaCadastroCard />
@@ -333,35 +325,8 @@ function RadarDaPescaHome() {
                 {restArticles.length > 2 && verMais && (
                   <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {restArticles.slice(2).map((article) => (
-                    <a
-                      key={article.id}
-                      href={article.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex flex-col justify-between rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/40"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                          <span className="font-semibold text-primary">
-                            {CATEGORY_LABELS[article.category]}
-                            {article.official && " • Fonte oficial"}
-                          </span>
-                          <span>{formatPublishedDate(article.publishedAt)}</span>
-                        </div>
-                        <h3 className="mt-3 text-lg font-bold leading-snug text-card-foreground transition-colors group-hover:text-primary">
-                          {article.title}
-                        </h3>
-                        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-                          {article.summary}
-                        </p>
-                      </div>
-
-                      <div className="mt-5 flex items-center justify-between border-t border-border/70 pt-3 text-xs font-medium text-muted-foreground">
-                        <span className="truncate">{article.source}</span>
-                        <ArrowUpRight className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </div>
-                    </a>
-                  ))}
+                      <NewsCard key={article.id} article={article} />
+                    ))}
                   </div>
                 )}
               </section>
@@ -447,6 +412,62 @@ function RadarDaPescaHome() {
 
       <WhatsAppFloatingButton />
       <SiteAssistant />
+    </div>
+  );
+}
+
+type Article = Awaited<
+  ReturnType<NonNullable<typeof fishingNewsQueryOptions.queryFn>>
+>["articles"][number];
+
+/** Notícias de Seguro-Defeso, RGP e entrevistas ganham o link para o guia completo. */
+function temGuia(category: NewsCategory) {
+  return category === "seguro_defeso" || category === "entrevistas";
+}
+
+function LinkGuia() {
+  return (
+    <Link
+      to="/seguro-defeso"
+      className="mt-2 inline-flex items-center gap-1.5 px-1 text-sm font-semibold text-primary hover:underline"
+    >
+      <BookOpen className="h-4 w-4" />
+      Veja o guia completo do Seguro-Defeso
+    </Link>
+  );
+}
+
+function NewsCard({ article }: { article: Article }) {
+  return (
+    <div className="flex flex-col">
+      <a
+        href={article.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group flex flex-1 flex-col justify-between rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/40"
+      >
+        <div>
+          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span className="font-semibold text-primary">
+              {CATEGORY_LABELS[article.category]}
+              {article.official && " • Fonte oficial"}
+            </span>
+            <span>{formatPublishedDate(article.publishedAt)}</span>
+          </div>
+          <h3 className="mt-3 text-lg font-bold leading-snug text-card-foreground transition-colors group-hover:text-primary">
+            {article.title}
+          </h3>
+          <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+            {article.summary}
+          </p>
+        </div>
+
+        <div className="mt-5 flex items-center justify-between border-t border-border/70 pt-3 text-xs font-medium text-muted-foreground">
+          <span className="truncate">{article.source}</span>
+          <ArrowUpRight className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </div>
+      </a>
+      {temGuia(article.category) && <LinkGuia />}
     </div>
   );
 }

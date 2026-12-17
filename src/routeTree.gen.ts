@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ArquivoRouteImport } from './routes/arquivo'
+import { Route as SeguroDefesoRouteImport } from './routes/seguro-defeso'
 import { Route as ApiPropagandaRouteImport } from './routes/api.propaganda'
 import { Route as EntrevistaSeguroDefesoIndexRouteImport } from './routes/entrevista-seguro-defeso.index'
 import { Route as EntrevistaSeguroDefesoCidadeRouteImport } from './routes/entrevista-seguro-defeso.$cidade'
@@ -33,6 +34,11 @@ const AdminRoute = AdminRouteImport.update({
 const ArquivoRoute = ArquivoRouteImport.update({
   id: '/arquivo',
   path: '/arquivo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SeguroDefesoRoute = SeguroDefesoRouteImport.update({
+  id: '/seguro-defeso',
+  path: '/seguro-defeso',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPropagandaRoute = ApiPropagandaRouteImport.update({
@@ -79,6 +85,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/arquivo': typeof ArquivoRoute
+  '/seguro-defeso': typeof SeguroDefesoRoute
   '/api/propaganda': typeof ApiPropagandaRoute
   '/entrevista-seguro-defeso/$cidade': typeof EntrevistaSeguroDefesoCidadeRoute
   '/guia/rgp-suspenso-reativacao': typeof GuiaRgpSuspensoReativacaoRoute
@@ -91,6 +98,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/arquivo': typeof ArquivoRoute
+  '/seguro-defeso': typeof SeguroDefesoRoute
   '/api/propaganda': typeof ApiPropagandaRoute
   '/entrevista-seguro-defeso/$cidade': typeof EntrevistaSeguroDefesoCidadeRoute
   '/guia/rgp-suspenso-reativacao': typeof GuiaRgpSuspensoReativacaoRoute
@@ -104,6 +112,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/arquivo': typeof ArquivoRoute
+  '/seguro-defeso': typeof SeguroDefesoRoute
   '/api/propaganda': typeof ApiPropagandaRoute
   '/entrevista-seguro-defeso/$cidade': typeof EntrevistaSeguroDefesoCidadeRoute
   '/guia/rgp-suspenso-reativacao': typeof GuiaRgpSuspensoReativacaoRoute
@@ -118,6 +127,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/arquivo'
+    | '/seguro-defeso'
     | '/api/propaganda'
     | '/entrevista-seguro-defeso/$cidade'
     | '/guia/rgp-suspenso-reativacao'
@@ -130,6 +140,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/arquivo'
+    | '/seguro-defeso'
     | '/api/propaganda'
     | '/entrevista-seguro-defeso/$cidade'
     | '/guia/rgp-suspenso-reativacao'
@@ -142,6 +153,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/arquivo'
+    | '/seguro-defeso'
     | '/api/propaganda'
     | '/entrevista-seguro-defeso/$cidade'
     | '/guia/rgp-suspenso-reativacao'
@@ -155,6 +167,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   ArquivoRoute: typeof ArquivoRoute
+  SeguroDefesoRoute: typeof SeguroDefesoRoute
   ApiPropagandaRoute: typeof ApiPropagandaRoute
   EntrevistaSeguroDefesoCidadeRoute: typeof EntrevistaSeguroDefesoCidadeRoute
   GuiaRgpSuspensoReativacaoRoute: typeof GuiaRgpSuspensoReativacaoRoute
@@ -185,6 +198,13 @@ declare module '@tanstack/react-router' {
       path: '/arquivo'
       fullPath: '/arquivo'
       preLoaderRoute: typeof ArquivoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/seguro-defeso': {
+      id: '/seguro-defeso'
+      path: '/seguro-defeso'
+      fullPath: '/seguro-defeso'
+      preLoaderRoute: typeof SeguroDefesoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/propaganda': {
@@ -243,6 +263,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   ArquivoRoute: ArquivoRoute,
+  SeguroDefesoRoute: SeguroDefesoRoute,
   ApiPropagandaRoute: ApiPropagandaRoute,
   EntrevistaSeguroDefesoCidadeRoute: EntrevistaSeguroDefesoCidadeRoute,
   GuiaRgpSuspensoReativacaoRoute: GuiaRgpSuspensoReativacaoRoute,
