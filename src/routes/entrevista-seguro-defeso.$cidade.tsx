@@ -1,9 +1,15 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { SeloFonte } from "@/components/SeloFonte";
 import { ArrowLeft, ArrowUpRight, Share2 } from "lucide-react";
 import { AquaCadastroBanner, WhatsAppFloatingButton } from "@/components/AquaCadastroPromo";
-import { CartaoPublicacao, CiclosEntrevista, NoticiasCidade } from "@/components/AcompanhamentoDefeso";
+import {
+  CartaoPublicacao,
+  CiclosEntrevista,
+  NoticiasCidade,
+} from "@/components/AcompanhamentoDefeso";
 import {
   CICLO_ATUAL,
+  REFERENCIAS_CONFERIDAS_EM,
   ciclosDaCidade,
   cicloAtualPublicado,
   findMunicipioBySlug,
@@ -29,10 +35,13 @@ function resumo(city: string): string {
         : `${city} não está na lista oficial do ciclo ${atual.ciclo}.`,
     );
   } else {
-    partes.push(`Ainda não saiu publicação oficial com as cidades da entrevista do ciclo ${CICLO_ATUAL}.`);
+    partes.push(
+      `Ainda não saiu publicação oficial com as cidades da entrevista do ciclo ${CICLO_ATUAL}.`,
+    );
   }
   const anteriores = ciclosDaCidade(city).filter((c) => c.ciclo !== CICLO_ATUAL);
-  if (anteriores.length > 0) partes.push(`${city} estava na lista do ciclo ${anteriores.map((c) => c.ciclo).join(", ")}.`);
+  if (anteriores.length > 0)
+    partes.push(`${city} estava na lista do ciclo ${anteriores.map((c) => c.ciclo).join(", ")}.`);
   return partes.join(" ");
 }
 
@@ -44,7 +53,13 @@ export const Route = createFileRoute("/entrevista-seguro-defeso/$cidade")({
   },
   head: ({ params }) => {
     const city = findMunicipioBySlug(params.cidade);
-    if (!city) return { meta: [{ title: `Cidade não encontrada — ${SITE_NAME}` }, { name: "robots", content: "noindex" }] };
+    if (!city)
+      return {
+        meta: [
+          { title: `Cidade não encontrada — ${SITE_NAME}` },
+          { name: "robots", content: "noindex" },
+        ],
+      };
     const { url, title, desc } = textos(city, params.cidade);
     return {
       meta: [
@@ -99,7 +114,10 @@ function CidadePage() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <Link to="/entrevista-seguro-defeso" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
+          <Link
+            to="/entrevista-seguro-defeso"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+          >
             <ArrowLeft className="h-4 w-4" />
             Todas as cidades
           </Link>
@@ -117,8 +135,12 @@ function CidadePage() {
 
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
         <p className="text-sm font-semibold text-primary">Seguro-Defeso · Maranhão</p>
-        <h1 className="mt-1 text-3xl font-bold leading-tight sm:text-4xl">Entrevista do Seguro-Defeso em {city}</h1>
-        <p className="mt-3 rounded-xl bg-secondary/60 p-4 text-base font-medium leading-relaxed">{resumo(city)}</p>
+        <h1 className="mt-1 text-3xl font-bold leading-tight sm:text-4xl">
+          Entrevista do Seguro-Defeso em {city}
+        </h1>
+        <p className="mt-3 rounded-xl bg-secondary/60 p-4 text-base font-medium leading-relaxed">
+          {resumo(city)}
+        </p>
 
         <section className="mt-6">
           <CiclosEntrevista city={city} />
@@ -136,9 +158,9 @@ function CidadePage() {
         <section className="mt-6 rounded-2xl border border-border bg-card p-6">
           <h2 className="text-xl font-bold">Como saber se fui convocado</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Depois do pedido, o sistema do Ministério do Trabalho confere o endereço do pescador. Se {city} foi escolhida,
-            aparece no pedido (Carteira de Trabalho Digital ou Emprega Brasil) a mensagem{" "}
-            <em>“Aguardando fase presencial obrigatória”</em> com o local de atendimento.
+            Depois do pedido, o sistema do Ministério do Trabalho confere o endereço do pescador. Se{" "}
+            {city} foi escolhida, aparece no pedido (Carteira de Trabalho Digital ou Emprega Brasil)
+            a mensagem <em>“Aguardando fase presencial obrigatória”</em> com o local de atendimento.
           </p>
           <a
             href="https://empregabrasil.mte.gov.br/"
@@ -157,10 +179,26 @@ function CidadePage() {
         </section>
 
         <p className="mt-8 text-sm">
-          <Link to="/entrevista-seguro-defeso" className="font-semibold text-primary hover:underline">
+          <Link
+            to="/entrevista-seguro-defeso"
+            className="font-semibold text-primary hover:underline"
+          >
             Ver todas as cidades do Maranhão, normas, Piracema e defeso do camarão
           </Link>
         </p>
+
+        <SeloFonte
+          className="mt-6"
+          atualizadoEm={REFERENCIAS_CONFERIDAS_EM}
+          fontes={[
+            ...ciclosDaCidade(city).map((c) => ({ nome: `MTE — ciclo ${c.ciclo}`, url: c.fonte })),
+            ...publicacoes.map((p) => ({ nome: `${p.orgao} — ${p.ato}`, url: p.url })),
+            {
+              nome: "Emprega Brasil — consultar meu pedido",
+              url: "https://empregabrasil.mte.gov.br/",
+            },
+          ]}
+        />
       </main>
 
       <AquaCadastroBanner />

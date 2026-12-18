@@ -2,9 +2,9 @@ import { useMemo, useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, BookOpen, CheckCircle2, History, RefreshCw, Search } from "lucide-react";
-import heroImage from "@/assets/radar-pesca-hero.jpg";
+import heroImage from "@/assets/radar-pesca-hero.webp";
+import heroImagePequena from "@/assets/radar-pesca-hero-960.webp";
 import {
-  ADVERTISE_WHATSAPP_URL,
   AQUACADASTRO_URL,
   AquaCadastroBanner,
   AquaCadastroCard,
@@ -19,6 +19,8 @@ import { AcompanhamentoDefeso } from "@/components/AcompanhamentoDefeso";
 import { PropagandaSection } from "@/components/PropagandaSection";
 import { AnuncieAqui } from "@/components/AnuncieAqui";
 import { AjudaPescador } from "@/components/AjudaPescador";
+import { MinhaCidade } from "@/components/MinhaCidade";
+import { CompartilharWhatsApp } from "@/components/CompartilharWhatsApp";
 import { portariasQueryOptions } from "@/lib/portarias-query";
 import { explicacoesQueryOptions } from "@/lib/explicacao-query";
 import { dataBR, type Explicacao } from "@/lib/explicacao";
@@ -103,7 +105,10 @@ export const Route = createFileRoute("/")({
 function RadarDaPescaHome() {
   const { data, isFetching, refetch } = useSuspenseQuery(fishingNewsQueryOptions);
   const { data: explicacoes } = useSuspenseQuery(explicacoesQueryOptions);
-  const explicacaoPorUrl = useMemo(() => new Map(explicacoes.map((e) => [e.url, e])), [explicacoes]);
+  const explicacaoPorUrl = useMemo(
+    () => new Map(explicacoes.map((e) => [e.url, e])),
+    [explicacoes],
+  );
   const [selectedCategory, setSelectedCategory] = useState<NewsCategory>("todas");
   const [searchTerm, setSearchTerm] = useState("");
   const [verMais, setVerMais] = useState(false);
@@ -118,8 +123,7 @@ function RadarDaPescaHome() {
       : recent;
     const query = searchTerm.trim().toLowerCase();
     const filtered = pool.filter((article) => {
-      const matchesCategory =
-        selectedCategory === "todas" || article.category === selectedCategory;
+      const matchesCategory = selectedCategory === "todas" || article.category === selectedCategory;
       const matchesQuery =
         !query ||
         article.title.toLowerCase().includes(query) ||
@@ -142,6 +146,10 @@ function RadarDaPescaHome() {
       <header className="relative min-h-[34vh] w-full overflow-hidden sm:min-h-[48vh]">
         <img
           src={heroImage}
+          srcSet={`${heroImagePequena} 960w, ${heroImage} 1920w`}
+          sizes="100vw"
+          fetchPriority="high"
+          decoding="async"
           alt="Pescador lançando tarrafa no rio ao pôr do sol com barcos de madeira"
           width={1920}
           height={1088}
@@ -155,14 +163,12 @@ function RadarDaPescaHome() {
               Radar da Pesca
             </span>
             <div className="flex items-center gap-2">
-              <a
-                href={ADVERTISE_WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                to="/anuncie"
                 className="inline-flex items-center rounded-full border border-hero-foreground/30 bg-hero-overlay/40 px-3.5 py-2 text-sm font-semibold text-hero-foreground backdrop-blur-sm transition-colors hover:bg-hero-overlay/65"
               >
                 Anuncie aqui
-              </a>
+              </Link>
               <button
                 type="button"
                 onClick={() => refetch()}
@@ -183,14 +189,45 @@ function RadarDaPescaHome() {
               Radar da Pesca
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-hero-foreground/85 sm:text-lg">
-              Notícias da pesca de todo o Brasil — Seguro-Defeso, RGP, leis na Câmara e no Senado, piscicultura e pesca esportiva — com destaque para o Maranhão.
+              Notícias da pesca de todo o Brasil — Seguro-Defeso, RGP, leis na Câmara e no Senado,
+              piscicultura e pesca esportiva — com destaque para o Maranhão.
             </p>
           </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
-        <section aria-label="Filtros e busca" className="flex flex-col gap-4 border-b border-border pb-6 md:flex-row md:items-center md:justify-between">
+        <MinhaCidade />
+        <nav aria-label="Atalhos" className="mt-4 mb-6 flex flex-wrap gap-2 text-sm font-semibold">
+          <Link
+            to="/busca"
+            className="rounded-full border border-border bg-card px-3 py-1.5 text-primary"
+          >
+            Buscar no site
+          </Link>
+          <Link
+            to="/calendario-defesos"
+            className="rounded-full border border-border bg-card px-3 py-1.5 text-primary"
+          >
+            Calendário dos defesos
+          </Link>
+          <Link
+            to="/mapa-entrevistas"
+            className="rounded-full border border-border bg-card px-3 py-1.5 text-primary"
+          >
+            Mapa das entrevistas
+          </Link>
+          <Link
+            to="/alertas"
+            className="rounded-full border border-border bg-card px-3 py-1.5 text-primary"
+          >
+            Receber avisos
+          </Link>
+        </nav>
+        <section
+          aria-label="Filtros e busca"
+          className="flex flex-col gap-4 border-b border-border pb-6 md:flex-row md:items-center md:justify-between"
+        >
           <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
             {CATEGORY_ORDER.map((category) => {
               const active = selectedCategory === category;
@@ -233,7 +270,9 @@ function RadarDaPescaHome() {
               <BookOpen className="h-5 w-5" />
             </span>
             <span>
-              <span className="block text-base font-bold text-foreground">Guia completo do Seguro-Defeso</span>
+              <span className="block text-base font-bold text-foreground">
+                Guia completo do Seguro-Defeso
+              </span>
               <span className="block text-sm text-muted-foreground">
                 Quem tem direito, documentos, prazo para pedir, recurso e por que não recebi
               </span>
@@ -292,6 +331,12 @@ function RadarDaPescaHome() {
                   <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </a>
+              <CompartilharWhatsApp
+                titulo={featured.title}
+                url={featured.url}
+                pequeno
+                className="mt-3"
+              />
               {explicacaoPorUrl.get(featured.url) && (
                 <CaixaExplicacao explicacao={explicacaoPorUrl.get(featured.url)!} />
               )}
@@ -302,17 +347,25 @@ function RadarDaPescaHome() {
               <section aria-label="Mais notícias de pesca" className="mt-8">
                 <div className="mb-5 flex items-baseline justify-between gap-4">
                   <h2 className="text-2xl font-bold text-foreground">
-                    {selectedCategory === "todas" ? "Maranhão, Brasil e Mundo" : CATEGORY_LABELS[selectedCategory]}
+                    {selectedCategory === "todas"
+                      ? "Maranhão, Brasil e Mundo"
+                      : CATEGORY_LABELS[selectedCategory]}
                   </h2>
                   <span className="text-xs text-muted-foreground">
-                    {usingFallback ? `Últimos ${FALLBACK_NEWS_DAYS} dias` : `Últimos ${RECENT_NEWS_DAYS} dias`} • {recentArticles.length}{" "}
-                    {recentArticles.length === 1 ? "notícia" : "notícias"}
+                    {usingFallback
+                      ? `Últimos ${FALLBACK_NEWS_DAYS} dias`
+                      : `Últimos ${RECENT_NEWS_DAYS} dias`}{" "}
+                    • {recentArticles.length} {recentArticles.length === 1 ? "notícia" : "notícias"}
                   </span>
                 </div>
 
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   {restArticles.slice(0, 2).map((article) => (
-                    <NewsCard key={article.id} article={article} explicacao={explicacaoPorUrl.get(article.url)} />
+                    <NewsCard
+                      key={article.id}
+                      article={article}
+                      explicacao={explicacaoPorUrl.get(article.url)}
+                    />
                   ))}
 
                   <AquaCadastroCard />
@@ -333,7 +386,11 @@ function RadarDaPescaHome() {
                 {restArticles.length > 2 && verMais && (
                   <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {restArticles.slice(2).map((article) => (
-                      <NewsCard key={article.id} article={article} explicacao={explicacaoPorUrl.get(article.url)} />
+                      <NewsCard
+                        key={article.id}
+                        article={article}
+                        explicacao={explicacaoPorUrl.get(article.url)}
+                      />
                     ))}
                   </div>
                 )}
@@ -351,21 +408,25 @@ function RadarDaPescaHome() {
         <PortariasSearch />
 
         {archivedCount > 0 && (
-        <section aria-label="Arquivo de notícias anteriores" className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border border-border bg-card p-6 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="text-lg font-bold text-card-foreground">Notícias anteriores</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              A página inicial mostra as atualizações dos últimos {RECENT_NEWS_DAYS} dias. Acesse aqui as matérias que ficaram para trás.
-            </p>
-          </div>
-          <Link
-            to="/arquivo"
-            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+          <section
+            aria-label="Arquivo de notícias anteriores"
+            className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border border-border bg-card p-6 sm:flex-row sm:items-center"
           >
-            <History className="h-4 w-4" />
-            Ver notícias anteriores ({archivedCount})
-          </Link>
-        </section>
+            <div>
+              <h2 className="text-lg font-bold text-card-foreground">Notícias anteriores</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                A página inicial mostra as atualizações dos últimos {RECENT_NEWS_DAYS} dias. Acesse
+                aqui as matérias que ficaram para trás.
+              </p>
+            </div>
+            <Link
+              to="/arquivo"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+            >
+              <History className="h-4 w-4" />
+              Ver notícias anteriores ({archivedCount})
+            </Link>
+          </section>
         )}
 
         {/* Publicidade fica depois das notícias e da ajuda ao pescador. */}
@@ -402,18 +463,24 @@ function RadarDaPescaHome() {
             >
               WhatsApp: {WHATSAPP_DISPLAY}
             </a>
-            <a
-              href={ADVERTISE_WHATSAPP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-primary hover:underline"
-            >
+            <Link to="/anuncie" className="font-medium text-primary hover:underline">
               Anuncie aqui
-            </a>
+            </Link>
+            <Link to="/calendario-defesos" className="font-medium text-primary hover:underline">
+              Calendário dos defesos
+            </Link>
+            <Link to="/mapa-entrevistas" className="font-medium text-primary hover:underline">
+              Mapa das entrevistas
+            </Link>
+            <Link to="/alertas" className="font-medium text-primary hover:underline">
+              Receber avisos
+            </Link>
           </div>
           <p>
-            {data.isLive ? "Atualização automática a cada 5 min" : "Busca de notícias indisponível no momento"} •{" "}
-            {formatPublishedDate(data.fetchedAt)}
+            {data.isLive
+              ? "Atualização automática a cada 5 min"
+              : "Busca de notícias indisponível no momento"}{" "}
+            • {formatPublishedDate(data.fetchedAt)}
           </p>
         </div>
       </footer>
@@ -451,7 +518,9 @@ function CaixaExplicacao({ explicacao: e }: { explicacao: Explicacao }) {
     <div className="mt-4 overflow-hidden rounded-2xl border-2 border-primary bg-card">
       <div className="flex flex-wrap items-baseline justify-between gap-2 bg-primary px-4 py-2.5 text-primary-foreground">
         <span className="font-bold">Explicação do Radar</span>
-        <span className="text-xs text-primary-foreground/85">conferido em {dataBR(e.conferidoEm)}</span>
+        <span className="text-xs text-primary-foreground/85">
+          conferido em {dataBR(e.conferidoEm)}
+        </span>
       </div>
       <dl className="divide-y divide-border px-4 py-1 text-base leading-relaxed">
         <div className="py-3">
@@ -459,7 +528,9 @@ function CaixaExplicacao({ explicacao: e }: { explicacao: Explicacao }) {
           <dd className="mt-1 whitespace-pre-line">{e.oQueMuda}</dd>
         </div>
         <div className="py-3">
-          <dt className="text-xs font-bold uppercase tracking-wider text-primary">O que não muda</dt>
+          <dt className="text-xs font-bold uppercase tracking-wider text-primary">
+            O que não muda
+          </dt>
           <dd className="mt-1 whitespace-pre-line">{e.oQueNaoMuda}</dd>
         </div>
         <div className="my-2 rounded-xl border-0 bg-accent px-3 py-3 text-accent-foreground">
@@ -470,7 +541,12 @@ function CaixaExplicacao({ explicacao: e }: { explicacao: Explicacao }) {
           <dt className="text-xs font-bold uppercase tracking-wider text-primary">Fonte oficial</dt>
           <dd className="mt-1">
             {e.fonte}, {dataBR(e.dataFonte)} —{" "}
-            <a href={e.linkFonte} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">
+            <a
+              href={e.linkFonte}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-primary hover:underline"
+            >
               abrir documento oficial ↗
             </a>
           </dd>
@@ -510,6 +586,13 @@ function NewsCard({ article, explicacao }: { article: Article; explicacao?: Expl
           <ArrowUpRight className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </div>
       </a>
+      <CompartilharWhatsApp
+        titulo={article.title}
+        url={article.url}
+        pequeno
+        texto="Compartilhar"
+        className="mt-2 self-start"
+      />
       {explicacao && (
         <details className="mt-2">
           <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground">

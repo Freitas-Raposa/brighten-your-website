@@ -1,5 +1,5 @@
 import { ArrowUpRight, MessageCircle } from "lucide-react";
-import fotoPescador from "@/assets/radar-pesca-hero.jpg";
+import fotoPescador from "@/assets/radar-pesca-hero-960.webp";
 
 export const AQUACADASTRO_URL = "https://aquadastro.online";
 export const WHATSAPP_DISPLAY = "(98) 99609-4477";
@@ -10,14 +10,18 @@ export const ADVERTISE_WHATSAPP_URL =
 
 export function AquaCadastroBanner() {
   return (
-    <section aria-label="Divulgação AquaCadastro" className="border-b border-border bg-promo text-promo-foreground">
+    <section
+      aria-label="Divulgação AquaCadastro"
+      className="border-b border-border bg-promo text-promo-foreground"
+    >
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-5 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-promo-accent">
             AquaCadastro • Gestão para Entidades de Pesca
           </p>
           <h2 className="mt-1 text-lg font-bold leading-snug sm:text-xl">
-            Automatize cadastros, mensalidades, carteirinhas e RGP da sua colônia, sindicato ou associação.
+            Automatize cadastros, mensalidades, carteirinhas e RGP da sua colônia, sindicato ou
+            associação.
           </h2>
         </div>
 
@@ -68,7 +72,8 @@ export function AquaCadastroCard() {
             AquaCadastro: diga adeus à papelada manual na sua entidade de pesca
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-promo-foreground/85">
-            Gerencie sócios, emita carteirinhas, controle mensalidades e mantenha a documentação do RGP sempre em dia.
+            Gerencie sócios, emita carteirinhas, controle mensalidades e mantenha a documentação do
+            RGP sempre em dia.
           </p>
         </div>
 
@@ -76,7 +81,9 @@ export function AquaCadastroCard() {
           Conhecer agora — teste grátis
           <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </span>
-        <span className="mt-2 text-center text-xs font-semibold text-promo-accent">aquadastro.online</span>
+        <span className="mt-2 text-center text-xs font-semibold text-promo-accent">
+          aquadastro.online
+        </span>
       </div>
     </a>
   );
@@ -89,10 +96,10 @@ export function WhatsAppFloatingButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`Falar no WhatsApp ${WHATSAPP_DISPLAY}`}
-      className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-whatsapp px-4 py-3 text-sm font-semibold text-whatsapp-foreground shadow-lg transition-transform hover:scale-105"
+      className="fixed bottom-20 right-4 z-40 inline-flex items-center gap-2 rounded-full bg-whatsapp md:bottom-5 md:right-5 px-4 py-3 text-sm font-semibold text-whatsapp-foreground shadow-lg transition-transform hover:scale-105"
     >
       <MessageCircle className="h-5 w-5" />
       <span>WhatsApp</span>
     </a>
   );
-}
+}

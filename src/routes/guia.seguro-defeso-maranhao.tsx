@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { SeloFonte } from "@/components/SeloFonte";
+import { PLANILHA_DEFESOS_PDF } from "@/lib/acompanhamento";
 import { ArrowLeft, ArrowUpRight, Share2 } from "lucide-react";
 import { AquaCadastroBanner, WhatsAppFloatingButton } from "@/components/AquaCadastroPromo";
 import { HERO_IMAGE_URL, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -55,7 +57,10 @@ function GuiaSeguroDefesoPage() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+          >
             <ArrowLeft className="h-4 w-4" />
             Voltar para o Radar da Pesca
           </Link>
@@ -79,39 +84,74 @@ function GuiaSeguroDefesoPage() {
           Seguro-Defeso no Maranhão: como dar entrada pelo MTE, prazos e normas
         </h1>
         <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-          Desde 1º de novembro de 2025, os novos pedidos do Seguro-Defeso do pescador artesanal não são mais feitos pelo Meu INSS. Agora o requerimento é feito pelo Ministério do Trabalho e Emprego (MTE), na Carteira de Trabalho Digital ou no Portal Emprega Brasil.
+          Desde 1º de novembro de 2025, os novos pedidos do Seguro-Defeso do pescador artesanal não
+          são mais feitos pelo Meu INSS. Agora o requerimento é feito pelo Ministério do Trabalho e
+          Emprego (MTE), na Carteira de Trabalho Digital ou no Portal Emprega Brasil.
         </p>
 
         <section className="mt-8 rounded-2xl border border-border bg-card p-6">
           <h2 className="text-xl font-bold text-card-foreground">1. Requisitos obrigatórios</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
-            <li>Carteira de Pescador Profissional (RGP) ativa há pelo menos 1 ano antes do início do defeso.</li>
+            <li>
+              Carteira de Pescador Profissional (RGP) ativa há pelo menos 1 ano antes do início do
+              defeso.
+            </li>
             <li>REAP (Relatório de Exercício da Atividade Pesqueira) entregue e em dia.</li>
-            <li>Inscrição atualizada no CadÚnico, biometria cadastrada e conta Gov.br nível prata ou ouro.</li>
-            <li>Exercer a pesca artesanal de forma exclusiva e não receber outro benefício previdenciário ou assistencial.</li>
+            <li>
+              Inscrição atualizada no CadÚnico, biometria cadastrada e conta Gov.br nível prata ou
+              ouro.
+            </li>
+            <li>
+              Exercer a pesca artesanal de forma exclusiva e não receber outro benefício
+              previdenciário ou assistencial.
+            </li>
           </ul>
         </section>
 
         <section className="mt-6 rounded-2xl border border-border bg-card p-6">
           <h2 className="text-xl font-bold text-card-foreground">2. Prazo para dar entrada</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            O pedido pode ser feito a partir de <strong>30 dias antes</strong> do início do período de defeso até <strong>90 dias depois</strong> do início, conforme ampliação divulgada pelo MPA/MTE.
+            O pedido pode ser feito a partir de <strong>30 dias antes</strong> do início do período
+            de defeso até <strong>90 dias depois</strong> do início, conforme ampliação divulgada
+            pelo MPA/MTE.
           </p>
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-            <li><strong>Peixes de água doce (rios do MA):</strong> referência de 1º de dezembro a 30 de março.</li>
-            <li><strong>Camarão (litoral do MA):</strong> referência de 1º de janeiro a 31 de maio (litoral e reentrâncias maranhenses).</li>
-            <li><strong>Lagosta:</strong> referência de 1º de novembro a 30 de abril.</li>
-            <li><strong>Caranguejo-uçá (andada):</strong> datas definidas por portarias estaduais e federais a cada ano.</li>
+            <li>
+              <strong>Peixes de água doce (rios do MA):</strong> referência de 1º de dezembro a 30
+              de março.
+            </li>
+            <li>
+              <strong>Camarão (litoral do MA):</strong> referência de 1º de janeiro a 31 de maio
+              (litoral e reentrâncias maranhenses).
+            </li>
+            <li>
+              <strong>Lagosta:</strong> referência de 1º de novembro a 30 de abril.
+            </li>
+            <li>
+              <strong>Caranguejo-uçá (andada):</strong> datas definidas por portarias estaduais e
+              federais a cada ano.
+            </li>
           </ul>
         </section>
 
         <section className="mt-6 rounded-2xl border border-border bg-card p-6">
-          <h2 className="text-xl font-bold text-card-foreground">3. Passo a passo para solicitar</h2>
+          <h2 className="text-xl font-bold text-card-foreground">
+            3. Passo a passo para solicitar
+          </h2>
           <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
             <li>Confirme no PesqBrasil se seu RGP está ativo e com o REAP regularizado.</li>
-            <li>Acesse o aplicativo <strong>Carteira de Trabalho Digital</strong> ou o <strong>Portal Emprega Brasil</strong> com sua conta Gov.br (prata ou ouro).</li>
-            <li>Escolha a opção <strong>Benefícios → Seguro-Defeso</strong> e confira seus dados pessoais e bancários.</li>
-            <li>Se preferir apoio presencial, procure sua colônia, sindicato ou associação de pescadores.</li>
+            <li>
+              Acesse o aplicativo <strong>Carteira de Trabalho Digital</strong> ou o{" "}
+              <strong>Portal Emprega Brasil</strong> com sua conta Gov.br (prata ou ouro).
+            </li>
+            <li>
+              Escolha a opção <strong>Benefícios → Seguro-Defeso</strong> e confira seus dados
+              pessoais e bancários.
+            </li>
+            <li>
+              Se preferir apoio presencial, procure sua colônia, sindicato ou associação de
+              pescadores.
+            </li>
           </ol>
           <div className="mt-5 flex flex-wrap gap-4">
             <a
@@ -141,6 +181,24 @@ function GuiaSeguroDefesoPage() {
             </Link>
           </div>
         </section>
+
+        <SeloFonte
+          className="mt-6"
+          atualizadoEm="a confirmar"
+          fontes={[
+            { nome: "Planilha oficial de defesos vigentes (MPA)", url: PLANILHA_DEFESOS_PDF },
+            {
+              nome: "Solicitar Seguro-Defeso (gov.br / MTE)",
+              url: "https://www.gov.br/pt-br/servicos/solicitar-seguro-defeso-pescador-artesanal",
+            },
+          ]}
+        />
+        <p className="mt-3 text-sm">
+          Guia mais completo e conferido:{" "}
+          <Link to="/seguro-defeso" className="font-semibold text-primary underline">
+            Guia completo do Seguro-Defeso
+          </Link>
+        </p>
       </main>
 
       <AquaCadastroBanner />

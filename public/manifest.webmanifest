@@ -1,0 +1,23 @@
+{
+  "name": "Radar da Pesca",
+  "short_name": "Radar da Pesca",
+  "description": "Notícias oficiais da pesca, Seguro-Defeso, prazos e entrevistas, com destaque para o Maranhão.",
+  "lang": "pt-BR",
+  "start_url": "/?utm_source=app&utm_medium=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#0e4a57",
+  "categories": ["news", "government"],
+  "icons": [
+    { "src": "/icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icones/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icones/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Seguro-Defeso", "url": "/seguro-defeso", "icons": [{ "src": "/icones/icone-192.png", "sizes": "192x192" }] },
+    { "name": "Entrevistas", "url": "/entrevista-seguro-defeso", "icons": [{ "src": "/icones/icone-192.png", "sizes": "192x192" }] },
+    { "name": "Calendário dos defesos", "url": "/calendario-defesos", "icons": [{ "src": "/icones/icone-192.png", "sizes": "192x192" }] }
+  ]
+}

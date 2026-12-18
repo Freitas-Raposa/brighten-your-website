@@ -11,10 +11,20 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
-import { Route as ArquivoRouteImport } from './routes/arquivo'
-import { Route as ApiExplicacaoRouteImport } from './routes/api.explicacao'
 import { Route as AdminExplicacoesRouteImport } from './routes/admin-explicacoes'
+import { Route as AdminPedidosRouteImport } from './routes/admin-pedidos'
+import { Route as AnuncieRouteImport } from './routes/anuncie'
+import { Route as ArquivoRouteImport } from './routes/arquivo'
+import { Route as BuscaRouteImport } from './routes/busca'
+import { Route as CalendarioDefesosRouteImport } from './routes/calendario-defesos'
+import { Route as MapaEntrevistasRouteImport } from './routes/mapa-entrevistas'
 import { Route as SeguroDefesoRouteImport } from './routes/seguro-defeso'
+import { Route as AlertasIndexRouteImport } from './routes/alertas.index'
+import { Route as AlertasCancelarRouteImport } from './routes/alertas.cancelar'
+import { Route as ApiAlertaRouteImport } from './routes/api.alerta'
+import { Route as ApiExplicacaoRouteImport } from './routes/api.explicacao'
+import { Route as ApiOrcamentoRouteImport } from './routes/api.orcamento'
+import { Route as ApiPedidosRouteImport } from './routes/api.pedidos'
 import { Route as ApiPropagandaRouteImport } from './routes/api.propaganda'
 import { Route as EntrevistaSeguroDefesoIndexRouteImport } from './routes/entrevista-seguro-defeso.index'
 import { Route as EntrevistaSeguroDefesoCidadeRouteImport } from './routes/entrevista-seguro-defeso.$cidade'
@@ -33,9 +43,39 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminExplicacoesRoute = AdminExplicacoesRouteImport.update({
+  id: '/admin-explicacoes',
+  path: '/admin-explicacoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminPedidosRoute = AdminPedidosRouteImport.update({
+  id: '/admin-pedidos',
+  path: '/admin-pedidos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnuncieRoute = AnuncieRouteImport.update({
+  id: '/anuncie',
+  path: '/anuncie',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ArquivoRoute = ArquivoRouteImport.update({
   id: '/arquivo',
   path: '/arquivo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BuscaRoute = BuscaRouteImport.update({
+  id: '/busca',
+  path: '/busca',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalendarioDefesosRoute = CalendarioDefesosRouteImport.update({
+  id: '/calendario-defesos',
+  path: '/calendario-defesos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MapaEntrevistasRoute = MapaEntrevistasRouteImport.update({
+  id: '/mapa-entrevistas',
+  path: '/mapa-entrevistas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SeguroDefesoRoute = SeguroDefesoRouteImport.update({
@@ -43,14 +83,34 @@ const SeguroDefesoRoute = SeguroDefesoRouteImport.update({
   path: '/seguro-defeso',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminExplicacoesRoute = AdminExplicacoesRouteImport.update({
-  id: '/admin-explicacoes',
-  path: '/admin-explicacoes',
+const AlertasIndexRoute = AlertasIndexRouteImport.update({
+  id: '/alertas/',
+  path: '/alertas/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AlertasCancelarRoute = AlertasCancelarRouteImport.update({
+  id: '/alertas/cancelar',
+  path: '/alertas/cancelar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAlertaRoute = ApiAlertaRouteImport.update({
+  id: '/api/alerta',
+  path: '/api/alerta',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiExplicacaoRoute = ApiExplicacaoRouteImport.update({
   id: '/api/explicacao',
   path: '/api/explicacao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOrcamentoRoute = ApiOrcamentoRouteImport.update({
+  id: '/api/orcamento',
+  path: '/api/orcamento',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPedidosRoute = ApiPedidosRouteImport.update({
+  id: '/api/pedidos',
+  path: '/api/pedidos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPropagandaRoute = ApiPropagandaRouteImport.update({
@@ -96,47 +156,77 @@ const MidiaArquivoRoute = MidiaArquivoRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
-  '/arquivo': typeof ArquivoRoute
-  '/api/explicacao': typeof ApiExplicacaoRoute
   '/admin-explicacoes': typeof AdminExplicacoesRoute
+  '/admin-pedidos': typeof AdminPedidosRoute
+  '/anuncie': typeof AnuncieRoute
+  '/arquivo': typeof ArquivoRoute
+  '/busca': typeof BuscaRoute
+  '/calendario-defesos': typeof CalendarioDefesosRoute
+  '/mapa-entrevistas': typeof MapaEntrevistasRoute
   '/seguro-defeso': typeof SeguroDefesoRoute
+  '/alertas/cancelar': typeof AlertasCancelarRoute
+  '/api/alerta': typeof ApiAlertaRoute
+  '/api/explicacao': typeof ApiExplicacaoRoute
+  '/api/orcamento': typeof ApiOrcamentoRoute
+  '/api/pedidos': typeof ApiPedidosRoute
   '/api/propaganda': typeof ApiPropagandaRoute
   '/entrevista-seguro-defeso/$cidade': typeof EntrevistaSeguroDefesoCidadeRoute
   '/guia/rgp-suspenso-reativacao': typeof GuiaRgpSuspensoReativacaoRoute
   '/guia/seguro-defeso-brasil': typeof GuiaSeguroDefesoBrasilRoute
   '/guia/seguro-defeso-maranhao': typeof GuiaSeguroDefesoMaranhaoRoute
   '/midia/$arquivo': typeof MidiaArquivoRoute
+  '/alertas/': typeof AlertasIndexRoute
   '/entrevista-seguro-defeso/': typeof EntrevistaSeguroDefesoIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
-  '/arquivo': typeof ArquivoRoute
-  '/api/explicacao': typeof ApiExplicacaoRoute
   '/admin-explicacoes': typeof AdminExplicacoesRoute
+  '/admin-pedidos': typeof AdminPedidosRoute
+  '/anuncie': typeof AnuncieRoute
+  '/arquivo': typeof ArquivoRoute
+  '/busca': typeof BuscaRoute
+  '/calendario-defesos': typeof CalendarioDefesosRoute
+  '/mapa-entrevistas': typeof MapaEntrevistasRoute
   '/seguro-defeso': typeof SeguroDefesoRoute
+  '/alertas/cancelar': typeof AlertasCancelarRoute
+  '/api/alerta': typeof ApiAlertaRoute
+  '/api/explicacao': typeof ApiExplicacaoRoute
+  '/api/orcamento': typeof ApiOrcamentoRoute
+  '/api/pedidos': typeof ApiPedidosRoute
   '/api/propaganda': typeof ApiPropagandaRoute
   '/entrevista-seguro-defeso/$cidade': typeof EntrevistaSeguroDefesoCidadeRoute
   '/guia/rgp-suspenso-reativacao': typeof GuiaRgpSuspensoReativacaoRoute
   '/guia/seguro-defeso-brasil': typeof GuiaSeguroDefesoBrasilRoute
   '/guia/seguro-defeso-maranhao': typeof GuiaSeguroDefesoMaranhaoRoute
   '/midia/$arquivo': typeof MidiaArquivoRoute
+  '/alertas': typeof AlertasIndexRoute
   '/entrevista-seguro-defeso': typeof EntrevistaSeguroDefesoIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
-  '/arquivo': typeof ArquivoRoute
-  '/api/explicacao': typeof ApiExplicacaoRoute
   '/admin-explicacoes': typeof AdminExplicacoesRoute
+  '/admin-pedidos': typeof AdminPedidosRoute
+  '/anuncie': typeof AnuncieRoute
+  '/arquivo': typeof ArquivoRoute
+  '/busca': typeof BuscaRoute
+  '/calendario-defesos': typeof CalendarioDefesosRoute
+  '/mapa-entrevistas': typeof MapaEntrevistasRoute
   '/seguro-defeso': typeof SeguroDefesoRoute
+  '/alertas/cancelar': typeof AlertasCancelarRoute
+  '/api/alerta': typeof ApiAlertaRoute
+  '/api/explicacao': typeof ApiExplicacaoRoute
+  '/api/orcamento': typeof ApiOrcamentoRoute
+  '/api/pedidos': typeof ApiPedidosRoute
   '/api/propaganda': typeof ApiPropagandaRoute
   '/entrevista-seguro-defeso/$cidade': typeof EntrevistaSeguroDefesoCidadeRoute
   '/guia/rgp-suspenso-reativacao': typeof GuiaRgpSuspensoReativacaoRoute
   '/guia/seguro-defeso-brasil': typeof GuiaSeguroDefesoBrasilRoute
   '/guia/seguro-defeso-maranhao': typeof GuiaSeguroDefesoMaranhaoRoute
   '/midia/$arquivo': typeof MidiaArquivoRoute
+  '/alertas/': typeof AlertasIndexRoute
   '/entrevista-seguro-defeso/': typeof EntrevistaSeguroDefesoIndexRoute
 }
 export interface FileRouteTypes {
@@ -144,62 +234,102 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
-    | '/arquivo'
-    | '/api/explicacao'
     | '/admin-explicacoes'
+    | '/admin-pedidos'
+    | '/anuncie'
+    | '/arquivo'
+    | '/busca'
+    | '/calendario-defesos'
+    | '/mapa-entrevistas'
     | '/seguro-defeso'
+    | '/alertas/cancelar'
+    | '/api/alerta'
+    | '/api/explicacao'
+    | '/api/orcamento'
+    | '/api/pedidos'
     | '/api/propaganda'
     | '/entrevista-seguro-defeso/$cidade'
     | '/guia/rgp-suspenso-reativacao'
     | '/guia/seguro-defeso-brasil'
     | '/guia/seguro-defeso-maranhao'
     | '/midia/$arquivo'
+    | '/alertas/'
     | '/entrevista-seguro-defeso/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin'
-    | '/arquivo'
-    | '/api/explicacao'
     | '/admin-explicacoes'
+    | '/admin-pedidos'
+    | '/anuncie'
+    | '/arquivo'
+    | '/busca'
+    | '/calendario-defesos'
+    | '/mapa-entrevistas'
     | '/seguro-defeso'
+    | '/alertas/cancelar'
+    | '/api/alerta'
+    | '/api/explicacao'
+    | '/api/orcamento'
+    | '/api/pedidos'
     | '/api/propaganda'
     | '/entrevista-seguro-defeso/$cidade'
     | '/guia/rgp-suspenso-reativacao'
     | '/guia/seguro-defeso-brasil'
     | '/guia/seguro-defeso-maranhao'
     | '/midia/$arquivo'
+    | '/alertas'
     | '/entrevista-seguro-defeso'
   id:
     | '__root__'
     | '/'
     | '/admin'
-    | '/arquivo'
-    | '/api/explicacao'
     | '/admin-explicacoes'
+    | '/admin-pedidos'
+    | '/anuncie'
+    | '/arquivo'
+    | '/busca'
+    | '/calendario-defesos'
+    | '/mapa-entrevistas'
     | '/seguro-defeso'
+    | '/alertas/cancelar'
+    | '/api/alerta'
+    | '/api/explicacao'
+    | '/api/orcamento'
+    | '/api/pedidos'
     | '/api/propaganda'
     | '/entrevista-seguro-defeso/$cidade'
     | '/guia/rgp-suspenso-reativacao'
     | '/guia/seguro-defeso-brasil'
     | '/guia/seguro-defeso-maranhao'
     | '/midia/$arquivo'
+    | '/alertas/'
     | '/entrevista-seguro-defeso/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
-  ArquivoRoute: typeof ArquivoRoute
-  ApiExplicacaoRoute: typeof ApiExplicacaoRoute
   AdminExplicacoesRoute: typeof AdminExplicacoesRoute
+  AdminPedidosRoute: typeof AdminPedidosRoute
+  AnuncieRoute: typeof AnuncieRoute
+  ArquivoRoute: typeof ArquivoRoute
+  BuscaRoute: typeof BuscaRoute
+  CalendarioDefesosRoute: typeof CalendarioDefesosRoute
+  MapaEntrevistasRoute: typeof MapaEntrevistasRoute
   SeguroDefesoRoute: typeof SeguroDefesoRoute
+  AlertasCancelarRoute: typeof AlertasCancelarRoute
+  ApiAlertaRoute: typeof ApiAlertaRoute
+  ApiExplicacaoRoute: typeof ApiExplicacaoRoute
+  ApiOrcamentoRoute: typeof ApiOrcamentoRoute
+  ApiPedidosRoute: typeof ApiPedidosRoute
   ApiPropagandaRoute: typeof ApiPropagandaRoute
   EntrevistaSeguroDefesoCidadeRoute: typeof EntrevistaSeguroDefesoCidadeRoute
   GuiaRgpSuspensoReativacaoRoute: typeof GuiaRgpSuspensoReativacaoRoute
   GuiaSeguroDefesoBrasilRoute: typeof GuiaSeguroDefesoBrasilRoute
   GuiaSeguroDefesoMaranhaoRoute: typeof GuiaSeguroDefesoMaranhaoRoute
   MidiaArquivoRoute: typeof MidiaArquivoRoute
+  AlertasIndexRoute: typeof AlertasIndexRoute
   EntrevistaSeguroDefesoIndexRoute: typeof EntrevistaSeguroDefesoIndexRoute
 }
 
@@ -219,11 +349,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin-explicacoes': {
+      id: '/admin-explicacoes'
+      path: '/admin-explicacoes'
+      fullPath: '/admin-explicacoes'
+      preLoaderRoute: typeof AdminExplicacoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-pedidos': {
+      id: '/admin-pedidos'
+      path: '/admin-pedidos'
+      fullPath: '/admin-pedidos'
+      preLoaderRoute: typeof AdminPedidosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/anuncie': {
+      id: '/anuncie'
+      path: '/anuncie'
+      fullPath: '/anuncie'
+      preLoaderRoute: typeof AnuncieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/arquivo': {
       id: '/arquivo'
       path: '/arquivo'
       fullPath: '/arquivo'
       preLoaderRoute: typeof ArquivoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/busca': {
+      id: '/busca'
+      path: '/busca'
+      fullPath: '/busca'
+      preLoaderRoute: typeof BuscaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calendario-defesos': {
+      id: '/calendario-defesos'
+      path: '/calendario-defesos'
+      fullPath: '/calendario-defesos'
+      preLoaderRoute: typeof CalendarioDefesosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mapa-entrevistas': {
+      id: '/mapa-entrevistas'
+      path: '/mapa-entrevistas'
+      fullPath: '/mapa-entrevistas'
+      preLoaderRoute: typeof MapaEntrevistasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/seguro-defeso': {
@@ -233,11 +405,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SeguroDefesoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin-explicacoes': {
-      id: '/admin-explicacoes'
-      path: '/admin-explicacoes'
-      fullPath: '/admin-explicacoes'
-      preLoaderRoute: typeof AdminExplicacoesRouteImport
+    '/alertas/': {
+      id: '/alertas/'
+      path: '/alertas'
+      fullPath: '/alertas/'
+      preLoaderRoute: typeof AlertasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/alertas/cancelar': {
+      id: '/alertas/cancelar'
+      path: '/alertas/cancelar'
+      fullPath: '/alertas/cancelar'
+      preLoaderRoute: typeof AlertasCancelarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/alerta': {
+      id: '/api/alerta'
+      path: '/api/alerta'
+      fullPath: '/api/alerta'
+      preLoaderRoute: typeof ApiAlertaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/explicacao': {
@@ -245,6 +431,20 @@ declare module '@tanstack/react-router' {
       path: '/api/explicacao'
       fullPath: '/api/explicacao'
       preLoaderRoute: typeof ApiExplicacaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/orcamento': {
+      id: '/api/orcamento'
+      path: '/api/orcamento'
+      fullPath: '/api/orcamento'
+      preLoaderRoute: typeof ApiOrcamentoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/pedidos': {
+      id: '/api/pedidos'
+      path: '/api/pedidos'
+      fullPath: '/api/pedidos'
+      preLoaderRoute: typeof ApiPedidosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/propaganda': {
@@ -302,16 +502,26 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
-  ArquivoRoute: ArquivoRoute,
-  ApiExplicacaoRoute: ApiExplicacaoRoute,
   AdminExplicacoesRoute: AdminExplicacoesRoute,
+  AdminPedidosRoute: AdminPedidosRoute,
+  AnuncieRoute: AnuncieRoute,
+  ArquivoRoute: ArquivoRoute,
+  BuscaRoute: BuscaRoute,
+  CalendarioDefesosRoute: CalendarioDefesosRoute,
+  MapaEntrevistasRoute: MapaEntrevistasRoute,
   SeguroDefesoRoute: SeguroDefesoRoute,
+  AlertasCancelarRoute: AlertasCancelarRoute,
+  ApiAlertaRoute: ApiAlertaRoute,
+  ApiExplicacaoRoute: ApiExplicacaoRoute,
+  ApiOrcamentoRoute: ApiOrcamentoRoute,
+  ApiPedidosRoute: ApiPedidosRoute,
   ApiPropagandaRoute: ApiPropagandaRoute,
   EntrevistaSeguroDefesoCidadeRoute: EntrevistaSeguroDefesoCidadeRoute,
   GuiaRgpSuspensoReativacaoRoute: GuiaRgpSuspensoReativacaoRoute,
   GuiaSeguroDefesoBrasilRoute: GuiaSeguroDefesoBrasilRoute,
   GuiaSeguroDefesoMaranhaoRoute: GuiaSeguroDefesoMaranhaoRoute,
   MidiaArquivoRoute: MidiaArquivoRoute,
+  AlertasIndexRoute: AlertasIndexRoute,
   EntrevistaSeguroDefesoIndexRoute: EntrevistaSeguroDefesoIndexRoute,
 }
 export const routeTree = rootRouteImport

@@ -12,28 +12,57 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { MenuInferior } from "../components/MenuInferior";
+import { GA_MEASUREMENT_ID } from "../lib/site";
 
 function NotFoundComponent() {
+  // Tarefa 32 — página de erro amigável, com busca e atalhos
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
+      <div className="w-full max-w-md text-center">
+        <p className="text-6xl font-bold text-primary">404</p>
+        <h1 className="mt-3 text-2xl font-bold text-foreground">
+          Esta página não existe ou mudou de lugar
+        </h1>
+        <p className="mt-2 text-base text-muted-foreground">Procure aqui o que você queria ver:</p>
+        <form action="/busca" method="get" className="mt-4 flex gap-2">
+          <input
+            type="search"
+            name="q"
+            placeholder="Ex.: Raposa, camarão, RGP"
+            aria-label="Buscar no Radar da Pesca"
+            className="min-w-0 flex-1 rounded-xl border border-input bg-card px-3 py-2.5 text-base"
+          />
+          <button
+            type="submit"
+            className="rounded-xl bg-primary px-4 font-bold text-primary-foreground"
           >
-            Go home
-          </Link>
-        </div>
+            Buscar
+          </button>
+        </form>
+        <ul className="mt-6 grid gap-2 text-left">
+          {ATALHOS.map(([to, label]) => (
+            <li key={to}>
+              <a
+                href={to}
+                className="block rounded-xl border border-border bg-card px-4 py-3 font-semibold text-primary hover:border-primary/50"
+              >
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
 }
+
+const ATALHOS: [string, string][] = [
+  ["/", "Página inicial — notícias da pesca"],
+  ["/seguro-defeso", "Guia completo do Seguro-Defeso"],
+  ["/entrevista-seguro-defeso", "Entrevista do Seguro-Defeso por cidade"],
+  ["/calendario-defesos", "Calendário dos defesos"],
+];
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
@@ -46,10 +75,10 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          A página não carregou
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          Algo deu errado do nosso lado ou a internet caiu. Tente de novo ou volte para o início.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -59,13 +88,19 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Try again
+            Tentar de novo
           </button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Go home
+            Ir para o início
+          </a>
+          <a
+            href="/busca"
+            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+          >
+            Buscar
           </a>
         </div>
       </div>
@@ -84,17 +119,31 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Radar da Pesca — Notícias de Pesca em um só lugar" },
       {
         name: "description",
-        content: "Todas as notícias de pesca esportiva, rios, mar e legislação reunidas em um só lugar.",
+        content:
+          "Todas as notícias de pesca esportiva, rios, mar e legislação reunidas em um só lugar.",
       },
       { name: "author", content: "Radar da Pesca" },
       { property: "og:title", content: "Radar da Pesca — Notícias de Pesca" },
       {
         property: "og:description",
-        content: "Todas as notícias de pesca esportiva, rios, mar e legislação reunidas em um só lugar.",
+        content:
+          "Todas as notícias de pesca esportiva, rios, mar e legislação reunidas em um só lugar.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "theme-color", content: "#0e4a57" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "Radar da Pesca" },
     ],
+    scripts: GA_MEASUREMENT_ID
+      ? [
+          { src: `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`, async: true },
+          {
+            children: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA_MEASUREMENT_ID}',{anonymize_ip:true});`,
+          },
+        ]
+      : [],
     links: [
       {
         rel: "preconnect",
@@ -114,6 +163,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/icones/icone-180.png" },
     ],
   }),
   shellComponent: RootShell,
@@ -139,10 +190,19 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
+  // Tarefa 23 — guarda o essencial para abrir sem internet e permite instalar na tela inicial
+  useEffect(() => {
+    if (!("serviceWorker" in navigator) || location.hostname === "localhost") return;
+    navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      {/* espaço para o menu fixo do celular não cobrir o fim da página */}
+      <div className="h-16 md:hidden" aria-hidden="true" />
+      <MenuInferior />
     </QueryClientProvider>
   );
 }

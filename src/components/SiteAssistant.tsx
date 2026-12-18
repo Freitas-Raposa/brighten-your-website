@@ -1,10 +1,6 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowUpRight, MessageCircle, Sparkles, X } from "lucide-react";
-import {
-  ADVERTISE_WHATSAPP_URL,
-  AQUACADASTRO_URL,
-  WHATSAPP_URL,
-} from "./AquaCadastroPromo";
+import { ADVERTISE_WHATSAPP_URL, AQUACADASTRO_URL, WHATSAPP_URL } from "./AquaCadastroPromo";
 
 const HELP_WHATSAPP_URL = `https://wa.me/5598996094477?text=${encodeURIComponent(
   "Olá! Preciso de ajuda com o Seguro-Defeso / RGP do pescador.",
@@ -46,7 +42,10 @@ const TOPICS: Topic[] = [
         resposta:
           "Pescador profissional artesanal com RGP (carteira de pescador) há pelo menos 1 ano, que vive só da pesca e não recebe outro benefício que impeça. Pela Lei 15.399/2026 também é preciso: cadastro biométrico, inscrição no CadÚnico (sem limite de renda) e REAP entregue — em 2026 é cobrado só o REAP de 2025. Para pedir, é preciso ter conta Gov.br.",
         links: [
-          { label: "Ler a Lei 15.399/2026", href: "https://planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15399.htm" },
+          {
+            label: "Ler a Lei 15.399/2026",
+            href: "https://planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15399.htm",
+          },
           { label: "Falar no WhatsApp", href: HELP_WHATSAPP_URL, wa: true },
         ],
       },
@@ -80,7 +79,10 @@ const TOPICS: Topic[] = [
           "As datas mudam conforme o estado, a espécie e a bacia, e são definidas por portaria. Confira sempre a portaria da sua região — nunca confie em data repassada de boca.",
         links: [
           { label: "Guia nacional do Seguro-Defeso", href: "/guia/seguro-defeso-brasil" },
-          { label: "Planilha de defesos vigentes (MPA)", href: "https://www.gov.br/mpa/pt-br/assuntos/pesca-artesanal/periodo-de-defeso-1/periodos_de_defesos_versao01.pdf/@@display-file/file" },
+          {
+            label: "Planilha de defesos vigentes (MPA)",
+            href: "https://www.gov.br/mpa/pt-br/assuntos/pesca-artesanal/periodo-de-defeso-1/periodos_de_defesos_versao01.pdf/@@display-file/file",
+          },
         ],
       },
     ],
@@ -98,10 +100,16 @@ const TOPICS: Topic[] = [
       {
         pergunta: "Quando e onde é a minha?",
         resposta:
-          "Quem foi convocado vê no seu pedido, na Carteira de Trabalho Digital ou no Portal Emprega Brasil, a mensagem \"Aguardando fase presencial obrigatória\" e o local de atendimento. Os mutirões também aparecem aqui no site, na aba \"Entrevistas do Defeso\". Não confie em data repassada de boca.",
+          'Quem foi convocado vê no seu pedido, na Carteira de Trabalho Digital ou no Portal Emprega Brasil, a mensagem "Aguardando fase presencial obrigatória" e o local de atendimento. Os mutirões também aparecem aqui no site, na aba "Entrevistas do Defeso". Não confie em data repassada de boca.',
         links: [
-          { label: "Consultar meu pedido (Emprega Brasil)", href: "https://empregabrasil.mte.gov.br/" },
-          { label: "Notícias oficiais do MTE", href: "https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo" },
+          {
+            label: "Consultar meu pedido (Emprega Brasil)",
+            href: "https://empregabrasil.mte.gov.br/",
+          },
+          {
+            label: "Notícias oficiais do MTE",
+            href: "https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo",
+          },
         ],
       },
       {
@@ -213,7 +221,7 @@ export function SiteAssistant() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Abrir assistente de dúvidas"
-          className="fixed bottom-20 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition-transform hover:scale-105"
+          className="fixed bottom-36 right-4 z-40 inline-flex items-center gap-2 rounded-full bg-primary md:bottom-20 md:right-5 px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition-transform hover:scale-105"
         >
           <Sparkles className="h-5 w-5" />
           <span>Tire suas dúvidas</span>
@@ -221,7 +229,7 @@ export function SiteAssistant() {
       )}
 
       {open && (
-        <div className="fixed bottom-5 right-5 z-50 flex max-h-[80vh] w-[min(92vw,22rem)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
+        <div className="fixed bottom-20 right-4 z-50 flex max-h-[75vh] md:bottom-5 md:right-5 w-[min(92vw,22rem)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
           <header className="flex items-center justify-between gap-2 border-b border-border bg-primary px-4 py-3 text-primary-foreground">
             <div className="flex items-center gap-2">
               <Sparkles className="h-5 w-5" />
@@ -246,7 +254,9 @@ export function SiteAssistant() {
           <div className="flex-1 overflow-y-auto px-4 py-4">
             {!topic && (
               <div className="space-y-3">
-                <p className="text-sm text-muted-foreground">Olá! 👋 Sobre o que você quer saber?</p>
+                <p className="text-sm text-muted-foreground">
+                  Olá! 👋 Sobre o que você quer saber?
+                </p>
                 {TOPICS.map((t) => (
                   <button
                     key={t.id}
@@ -297,7 +307,9 @@ export function SiteAssistant() {
                 </button>
                 <div>
                   <p className="text-sm font-semibold text-foreground">{answer.pergunta}</p>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{answer.resposta}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {answer.resposta}
+                  </p>
                 </div>
                 {answer.links?.map((link) =>
                   link.wa ? (
@@ -329,7 +341,8 @@ export function SiteAssistant() {
           </div>
 
           <footer className="border-t border-border px-4 py-2 text-center text-[11px] text-muted-foreground">
-            Informações conferidas em fontes oficiais em dez/2026. Não achou sua dúvida? Fale no WhatsApp (98) 99609-4477.
+            Informações conferidas em fontes oficiais em dez/2026. Não achou sua dúvida? Fale no
+            WhatsApp (98) 99609-4477.
           </footer>
         </div>
       )}

@@ -1,6 +1,14 @@
 import type { ReactNode } from "react";
+import { SeloFonte } from "@/components/SeloFonte";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AlertTriangle, ArrowLeft, ArrowUpRight, MessageCircle, Share2, ShieldAlert } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowUpRight,
+  MessageCircle,
+  Share2,
+  ShieldAlert,
+} from "lucide-react";
 import { AquaCadastroBanner, WhatsAppFloatingButton } from "@/components/AquaCadastroPromo";
 import { HERO_IMAGE_URL, SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -103,7 +111,8 @@ const MOTIVOS: { motivo: string; fazer: string; onde: string }[] = [
   },
   {
     motivo: "Outra renda, emprego ou benefício contínuo no cadastro",
-    fazer: "Se for erro, comprovar o fim/inexistência; se for real, o benefício pode não ser devido",
+    fazer:
+      "Se for erro, comprovar o fim/inexistência; se for real, o benefício pode não ser devido",
     onde: "Órgão do cadastro; recurso no MTE",
   },
   {
@@ -152,7 +161,10 @@ const PERGUNTAS: [string, string][] = [
 
 function Secao({ id, titulo, children }: { id: string; titulo: string; children: ReactNode }) {
   return (
-    <section id={id} className="mt-6 scroll-mt-4 rounded-2xl border border-border bg-card p-5 sm:p-6">
+    <section
+      id={id}
+      className="mt-6 scroll-mt-4 rounded-2xl border border-border bg-card p-5 sm:p-6"
+    >
       <h2 className="text-2xl font-bold text-card-foreground">{titulo}</h2>
       <div className="mt-3 space-y-3 text-base leading-relaxed text-foreground/90">{children}</div>
     </section>
@@ -182,7 +194,10 @@ function GuiaSeguroDefesoPage() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+          >
             <ArrowLeft className="h-4 w-4" />
             Voltar para o Radar da Pesca
           </Link>
@@ -199,7 +214,9 @@ function GuiaSeguroDefesoPage() {
       </header>
 
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
-        <p className="text-xs font-semibold uppercase tracking-wider text-primary">Guia do Pescador • Seguro-Defeso</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+          Guia do Pescador • Seguro-Defeso
+        </p>
         <h1 className="mt-2 text-3xl font-bold leading-tight text-foreground sm:text-5xl">
           Guia completo do Seguro-Defeso
         </h1>
@@ -209,8 +226,8 @@ function GuiaSeguroDefesoPage() {
           </span>
         </p>
         <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-          Quem tem direito, documentos, valor, prazo para pedir, passo a passo, recurso e os motivos mais comuns de o
-          pagamento não sair.
+          Quem tem direito, documentos, valor, prazo para pedir, passo a passo, recurso e os motivos
+          mais comuns de o pagamento não sair.
         </p>
 
         <div className="mt-5 flex flex-col gap-3 sm:flex-row">
@@ -234,8 +251,13 @@ function GuiaSeguroDefesoPage() {
           </a>
         </div>
 
-        <nav aria-label="Neste guia" className="mt-6 rounded-2xl border border-border bg-card p-4 sm:p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Neste guia</p>
+        <nav
+          aria-label="Neste guia"
+          className="mt-6 rounded-2xl border border-border bg-card p-4 sm:p-5"
+        >
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Neste guia
+          </p>
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-base sm:columns-2 sm:gap-8">
             {INDICE.map(([id, nome]) => (
               <li key={id}>
@@ -249,20 +271,22 @@ function GuiaSeguroDefesoPage() {
 
         <Secao id="o-que-e" titulo="O que é o Seguro-Defeso?">
           <p>
-            O Seguro-Defeso é o seguro-desemprego do pescador profissional artesanal. Ele paga 1 salário mínimo por mês
-            durante o defeso, que é o período em que a pesca de determinada espécie fica proibida para proteger a
-            reprodução. A lei que criou o benefício é a Lei nº 10.779/2003.
+            O Seguro-Defeso é o seguro-desemprego do pescador profissional artesanal. Ele paga 1
+            salário mínimo por mês durante o defeso, que é o período em que a pesca de determinada
+            espécie fica proibida para proteger a reprodução. A lei que criou o benefício é a Lei nº
+            10.779/2003.
           </p>
           <p>
-            O defeso não é igual no Brasil inteiro. Cada espécie, rio, bacia e região tem seu período, definido em
-            portaria. Por isso, confira sempre o defeso da sua cidade e da espécie que você pesca.
+            O defeso não é igual no Brasil inteiro. Cada espécie, rio, bacia e região tem seu
+            período, definido em portaria. Por isso, confira sempre o defeso da sua cidade e da
+            espécie que você pesca.
           </p>
           <div className="rounded-xl border border-sunset/50 bg-accent p-4 text-accent-foreground">
             <p>
-              <strong>Atenção à mudança:</strong> para defesos iniciados a partir de 01/11/2025, quem recebe e analisa o
-              pedido é o Ministério do Trabalho e Emprego (MTE), pelo aplicativo Carteira de Trabalho Digital ou pelo
-              Portal Emprega Brasil. Defesos iniciados antes dessa data continuam tratados pelo INSS, conforme as regras
-              da época.
+              <strong>Atenção à mudança:</strong> para defesos iniciados a partir de 01/11/2025,
+              quem recebe e analisa o pedido é o Ministério do Trabalho e Emprego (MTE), pelo
+              aplicativo Carteira de Trabalho Digital ou pelo Portal Emprega Brasil. Defesos
+              iniciados antes dessa data continuam tratados pelo INSS, conforme as regras da época.
             </p>
           </div>
         </Secao>
@@ -271,27 +295,29 @@ function GuiaSeguroDefesoPage() {
           <p>Tem direito o pescador profissional artesanal que cumprir todos os requisitos:</p>
           <ul className="list-disc space-y-2 pl-5">
             <li>
-              Estar inscrito no Registro Geral da Atividade Pesqueira (RGP), categoria artesanal, há pelo menos 1 ano na
-              data do pedido e com o registro atualizado;
+              Estar inscrito no Registro Geral da Atividade Pesqueira (RGP), categoria artesanal, há
+              pelo menos 1 ano na data do pedido e com o registro atualizado;
             </li>
             <li>
-              Ter pescado de forma ininterrupta, sozinho ou em regime de economia familiar, entre o defeso anterior e o
-              atual, ou nos 12 meses antes do defeso atual — o que for menor;
+              Ter pescado de forma ininterrupta, sozinho ou em regime de economia familiar, entre o
+              defeso anterior e o atual, ou nos 12 meses antes do defeso atual — o que for menor;
             </li>
             <li>Ter a pesca como principal meio de vida, sem outra fonte de renda;</li>
             <li>
-              Morar em município abrangido pelo defeso ou em município limítrofe à área definida no ato que criou o
-              defeso;
+              Morar em município abrangido pelo defeso ou em município limítrofe à área definida no
+              ato que criou o defeso;
             </li>
             <li>
-              Não receber benefício previdenciário ou assistencial contínuo, exceto pensão por morte, auxílio-acidente e
-              programas de transferência de renda previstos em lei;
+              Não receber benefício previdenciário ou assistencial contínuo, exceto pensão por
+              morte, auxílio-acidente e programas de transferência de renda previstos em lei;
             </li>
             <li>
-              Comprovar a venda do pescado e a contribuição previdenciária, e entregar o relatório da atividade pesqueira
-              (REAP), conforme abaixo;
+              Comprovar a venda do pescado e a contribuição previdenciária, e entregar o relatório
+              da atividade pesqueira (REAP), conforme abaixo;
             </li>
-            <li>Ter registro biométrico, inscrição no CadÚnico e conta gov.br para fazer o pedido.</li>
+            <li>
+              Ter registro biométrico, inscrição no CadÚnico e conta gov.br para fazer o pedido.
+            </li>
           </ul>
         </Secao>
 
@@ -301,26 +327,28 @@ function GuiaSeguroDefesoPage() {
               <strong>RGP artesanal</strong> atualizado, emitido há pelo menos 1 ano;
             </li>
             <li>
-              <strong>Notas fiscais</strong> de venda do pescado a empresa, com o valor da contribuição previdenciária, de
-              pelo menos 6 dos 12 meses anteriores ao início do defeso; quem vendeu a pessoa física apresenta os
-              comprovantes de contribuição previdenciária mensal dos meses de pesca;
+              <strong>Notas fiscais</strong> de venda do pescado a empresa, com o valor da
+              contribuição previdenciária, de pelo menos 6 dos 12 meses anteriores ao início do
+              defeso; quem vendeu a pessoa física apresenta os comprovantes de contribuição
+              previdenciária mensal dos meses de pesca;
             </li>
             <li>
-              <strong>Comprovante de residência</strong> recente, emitido depois do fim do defeso anterior, mostrando
-              moradia em município abrangido ou limítrofe;
+              <strong>Comprovante de residência</strong> recente, emitido depois do fim do defeso
+              anterior, mostrando moradia em município abrangido ou limítrofe;
             </li>
             <li>
-              <strong>REAP</strong> — Relatório de Exercício da Atividade Pesqueira. Em 2026, para conceder o benefício,
-              é exigido o REAP referente a 2025; os relatórios de 2021 a 2025 podem ser regularizados até 31/12/2026,
-              conforme a Lei nº 15.399/2026;
+              <strong>REAP</strong> — Relatório de Exercício da Atividade Pesqueira. Em 2026, para
+              conceder o benefício, é exigido o REAP referente a 2025; os relatórios de 2021 a 2025
+              podem ser regularizados até 31/12/2026, conforme a Lei nº 15.399/2026;
             </li>
             <li>
-              <strong>Biometria</strong> registrada (pode ser conferida pelas bases oficiais, como a do Tribunal Superior
-              Eleitoral e a da CNH, até a plena implantação da Carteira de Identidade Nacional);
+              <strong>Biometria</strong> registrada (pode ser conferida pelas bases oficiais, como a
+              do Tribunal Superior Eleitoral e a da CNH, até a plena implantação da Carteira de
+              Identidade Nacional);
             </li>
             <li>
-              <strong>CadÚnico</strong> — inscrição obrigatória, mas sem limite de renda para ter acesso ao
-              Seguro-Defeso;
+              <strong>CadÚnico</strong> — inscrição obrigatória, mas sem limite de renda para ter
+              acesso ao Seguro-Defeso;
             </li>
             <li>
               <strong>Conta gov.br</strong> ativa, com senha só sua.
@@ -328,7 +356,10 @@ function GuiaSeguroDefesoPage() {
           </ul>
           <p>
             RGP suspenso?{" "}
-            <Link to="/guia/rgp-suspenso-reativacao" className="font-semibold text-primary hover:underline">
+            <Link
+              to="/guia/rgp-suspenso-reativacao"
+              className="font-semibold text-primary hover:underline"
+            >
               Veja como reativar
             </Link>
             .
@@ -337,23 +368,25 @@ function GuiaSeguroDefesoPage() {
 
         <Secao id="valor" titulo="Valor e parcelas">
           <p>
-            Cada parcela vale 1 salário mínimo. Em 2026, o salário mínimo é R$ 1.621,00. O número de parcelas acompanha
-            a duração do defeso, respeitado o limite legal. Só é pago um Seguro-Defeso por ano, mesmo se houver defesos
-            de espécies diferentes. A primeira parcela sai em até 30 dias do início do defeso ou, se o pedido for feito
-            depois, em até 30 dias do pedido; as seguintes, a cada 30 dias, após a habilitação.
+            Cada parcela vale 1 salário mínimo. Em 2026, o salário mínimo é R$ 1.621,00. O número de
+            parcelas acompanha a duração do defeso, respeitado o limite legal. Só é pago um
+            Seguro-Defeso por ano, mesmo se houver defesos de espécies diferentes. A primeira
+            parcela sai em até 30 dias do início do defeso ou, se o pedido for feito depois, em até
+            30 dias do pedido; as seguintes, a cada 30 dias, após a habilitação.
           </p>
         </Secao>
 
         <Secao id="prazo" titulo="Prazo para pedir">
           <p>
             Pela Resolução CODEFAT nº 1.045/2026, o pedido pode ser feito de{" "}
-            <strong>30 dias antes até 90 dias depois do início do defeso</strong>. Se o defeso durar até 90 dias, o
-            pedido pode ser feito até o último dia do defeso.
+            <strong>30 dias antes até 90 dias depois do início do defeso</strong>. Se o defeso durar
+            até 90 dias, o pedido pode ser feito até o último dia do defeso.
           </p>
           <div className="flex items-start gap-3 rounded-xl border border-sunset/50 bg-accent p-4 text-accent-foreground">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
             <p>
-              Não deixe para o fim: documento faltando perto do prazo final pode fazer você perder o benefício.
+              Não deixe para o fim: documento faltando perto do prazo final pode fazer você perder o
+              benefício.
             </p>
           </div>
         </Secao>
@@ -362,22 +395,30 @@ function GuiaSeguroDefesoPage() {
           <h3 className="text-lg font-bold">Defeso iniciado a partir de 01/11/2025 — MTE</h3>
           <ol className="list-decimal space-y-2 pl-5">
             <li>
-              Confira antes: RGP atualizado há pelo menos 1 ano, CadÚnico, biometria, REAP e notas/comprovantes
-              separados.
+              Confira antes: RGP atualizado há pelo menos 1 ano, CadÚnico, biometria, REAP e
+              notas/comprovantes separados.
             </li>
             <li>
-              Abra o aplicativo Carteira de Trabalho Digital ou o Portal Emprega Brasil e entre com sua conta gov.br.
+              Abra o aplicativo Carteira de Trabalho Digital ou o Portal Emprega Brasil e entre com
+              sua conta gov.br.
             </li>
             <li>Procure o serviço do Seguro-Desemprego do Pescador Artesanal (Seguro-Defeso).</li>
-            <li>Confira seus dados, informe o defeso, anexe os documentos pedidos e confirme a declaração.</li>
             <li>
-              Guarde o comprovante/protocolo e acompanhe o andamento no mesmo aplicativo ou portal. Abra com frequência:
-              exigência e resultado são avisados por meio digital.
+              Confira seus dados, informe o defeso, anexe os documentos pedidos e confirme a
+              declaração.
             </li>
             <li>
-              Se sua cidade for selecionada para entrevista presencial, compareça no local e data informados e depois
-              confirme o “De acordo” na Carteira de Trabalho Digital, quando solicitado.{" "}
-              <Link to="/entrevista-seguro-defeso" className="font-semibold text-primary hover:underline">
+              Guarde o comprovante/protocolo e acompanhe o andamento no mesmo aplicativo ou portal.
+              Abra com frequência: exigência e resultado são avisados por meio digital.
+            </li>
+            <li>
+              Se sua cidade for selecionada para entrevista presencial, compareça no local e data
+              informados e depois confirme o “De acordo” na Carteira de Trabalho Digital, quando
+              solicitado.{" "}
+              <Link
+                to="/entrevista-seguro-defeso"
+                className="font-semibold text-primary hover:underline"
+              >
                 Veja as cidades com entrevista
               </Link>
               .
@@ -386,8 +427,9 @@ function GuiaSeguroDefesoPage() {
           </ol>
           <h3 className="pt-2 text-lg font-bold">Defeso iniciado antes de 01/11/2025 — INSS</h3>
           <p>
-            Pedidos e recursos desses defesos seguem com o INSS, pelas regras e canais da época. Não refaça pedido novo
-            no MTE para defeso antigo sem orientação oficial: isso pode atrasar a análise.
+            Pedidos e recursos desses defesos seguem com o INSS, pelas regras e canais da época. Não
+            refaça pedido novo no MTE para defeso antigo sem orientação oficial: isso pode atrasar a
+            análise.
           </p>
         </Secao>
 
@@ -395,16 +437,17 @@ function GuiaSeguroDefesoPage() {
           <ul className="list-disc space-y-2 pl-5">
             <li>Leia o motivo exato no aplicativo/portal. Não recorra “no escuro”.</li>
             <li>
-              Você tem 120 dias, contados da notificação, para recorrer ou cumprir exigência, conforme as regras do
-              CODEFAT em vigor. Confira sempre o prazo escrito na sua notificação.
+              Você tem 120 dias, contados da notificação, para recorrer ou cumprir exigência,
+              conforme as regras do CODEFAT em vigor. Confira sempre o prazo escrito na sua
+              notificação.
             </li>
             <li>
-              O recurso é gratuito e feito pelo mesmo canal oficial, com justificativa e documento que responda ao motivo
-              da negativa.
+              O recurso é gratuito e feito pelo mesmo canal oficial, com justificativa e documento
+              que responda ao motivo da negativa.
             </li>
             <li>
-              Se o problema for erro de cadastro ou de biometria, peça a revisão pelos canais oficiais; a lei prevê
-              revisão gratuita para falha cadastral ou biométrica.
+              Se o problema for erro de cadastro ou de biometria, peça a revisão pelos canais
+              oficiais; a lei prevê revisão gratuita para falha cadastral ou biométrica.
             </li>
             <li>Guarde protocolo, prints com data e cópia de tudo que enviar.</li>
           </ul>
@@ -427,9 +470,9 @@ function GuiaSeguroDefesoPage() {
           <div className="flex items-start gap-3 rounded-xl border border-destructive/50 bg-destructive/10 p-4">
             <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
             <p>
-              <strong>Cuidado com golpes:</strong> o pedido é gratuito e feito só nos canais oficiais. Nunca passe sua
-              senha do gov.br para ninguém, nem pague para “liberar” parcela. Desconfie de link recebido por mensagem
-              pedindo senha, código ou pagamento.
+              <strong>Cuidado com golpes:</strong> o pedido é gratuito e feito só nos canais
+              oficiais. Nunca passe sua senha do gov.br para ninguém, nem pague para “liberar”
+              parcela. Desconfie de link recebido por mensagem pedindo senha, código ou pagamento.
             </p>
           </div>
         </Secao>
@@ -438,7 +481,9 @@ function GuiaSeguroDefesoPage() {
           <div className="divide-y divide-border">
             {PERGUNTAS.map(([pergunta, resposta], i) => (
               <details key={pergunta} open={i === 0} className="py-3">
-                <summary className="cursor-pointer text-base font-bold text-foreground">{pergunta}</summary>
+                <summary className="cursor-pointer text-base font-bold text-foreground">
+                  {pergunta}
+                </summary>
                 <p className="mt-2 text-muted-foreground">{resposta}</p>
               </details>
             ))}
@@ -448,10 +493,14 @@ function GuiaSeguroDefesoPage() {
         <Secao id="fontes" titulo={`Fontes oficiais — conferidas em ${ATUALIZADO_EM}`}>
           <ul className="list-disc space-y-2 break-words pl-5">
             <li>
-              <LinkOficial href={URL_MTE}>MTE — Seguro-Desemprego do Pescador Artesanal</LinkOficial>
+              <LinkOficial href={URL_MTE}>
+                MTE — Seguro-Desemprego do Pescador Artesanal
+              </LinkOficial>
             </li>
             <li>
-              <LinkOficial href={URL_MPA_PRAZO}>MPA — prazo ampliado (Resolução CODEFAT nº 1.045/2026)</LinkOficial>
+              <LinkOficial href={URL_MPA_PRAZO}>
+                MPA — prazo ampliado (Resolução CODEFAT nº 1.045/2026)
+              </LinkOficial>
             </li>
             <li>
               <LinkOficial href={URL_CODEFAT_1045}>Resolução CODEFAT/MTE nº 1.045/2026</LinkOficial>
@@ -459,18 +508,29 @@ function GuiaSeguroDefesoPage() {
             <li>
               <LinkOficial href={URL_CODEFAT_1027}>Resolução CODEFAT/MTE nº 1.027/2025</LinkOficial>
             </li>
-            <li>Lei nº 10.779/2003, com alterações das Leis nº 15.265/2025 e nº 15.399/2026 (texto atualizado no Planalto).</li>
+            <li>
+              Lei nº 10.779/2003, com alterações das Leis nº 15.265/2025 e nº 15.399/2026 (texto
+              atualizado no Planalto).
+            </li>
           </ul>
           <p className="text-sm text-muted-foreground">
-            Regras podem mudar por lei, portaria ou resolução. Antes de pedir ou recorrer, confirme prazo e documentos no
-            canal oficial.
+            Regras podem mudar por lei, portaria ou resolução. Antes de pedir ou recorrer, confirme
+            prazo e documentos no canal oficial.
           </p>
         </Secao>
 
         <p className="mt-8 text-sm leading-relaxed text-muted-foreground">
-          Este guia é informativo. O Radar da Pesca não concede benefício, não faz o pedido pelo pescador e nunca pede
-          senha do gov.br.
+          Este guia é informativo. O Radar da Pesca não concede benefício, não faz o pedido pelo
+          pescador e nunca pede senha do gov.br.
         </p>
+        <SeloFonte
+          className="mt-6"
+          atualizadoEm={ATUALIZADO_EM}
+          fontes={[
+            { nome: "MTE — Seguro-Desemprego do Pescador Artesanal", url: URL_MTE },
+            { nome: "Resolução CODEFAT/MTE nº 1.045/2026", url: URL_CODEFAT_1045 },
+          ]}
+        />
       </main>
 
       <AquaCadastroBanner />

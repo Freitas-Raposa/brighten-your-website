@@ -1,8 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { SeloFonte } from "@/components/SeloFonte";
 import { ArrowLeft, Share2 } from "lucide-react";
 import { AquaCadastroBanner, WhatsAppFloatingButton } from "@/components/AquaCadastroPromo";
 import { AcompanhamentoDefeso } from "@/components/AcompanhamentoDefeso";
-import { CICLOS_ENTREVISTA, CICLO_ATUAL, MUNICIPIOS_MA, citySlug } from "@/lib/acompanhamento";
+import {
+  CICLOS_ENTREVISTA,
+  CICLO_ATUAL,
+  MUNICIPIOS_MA,
+  REFERENCIAS_CONFERIDAS_EM,
+  citySlug,
+} from "@/lib/acompanhamento";
 import { HERO_IMAGE_URL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const PAGE_URL = `${SITE_URL}/entrevista-seguro-defeso`;
@@ -76,7 +83,10 @@ function EntrevistaSeguroDefesoPage() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+          >
             <ArrowLeft className="h-4 w-4" />
             Voltar para o Radar da Pesca
           </Link>
@@ -93,8 +103,15 @@ function EntrevistaSeguroDefesoPage() {
       </header>
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-        <h1 className="text-3xl font-bold leading-tight sm:text-4xl">Entrevista do Seguro-Defeso no Maranhão</h1>
+        <h1 className="text-3xl font-bold leading-tight sm:text-4xl">
+          Entrevista do Seguro-Defeso no Maranhão
+        </h1>
         <p className="mt-3 text-base leading-relaxed text-muted-foreground">{PAGE_DESC}</p>
+        <p className="mt-3">
+          <Link to="/mapa-entrevistas" className="font-semibold text-primary underline">
+            Ver no mapa e tocar na sua cidade
+          </Link>
+        </p>
 
         <div className="mt-8">
           <AcompanhamentoDefeso />
@@ -114,7 +131,9 @@ function EntrevistaSeguroDefesoPage() {
 
         <section className="mt-8">
           <h2 className="text-xl font-bold">Entrevista do Seguro-Defeso por cidade do Maranhão</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Escolha sua cidade para ver a situação dela.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Escolha sua cidade para ver a situação dela.
+          </p>
           <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3 lg:grid-cols-4">
             {MUNICIPIOS_MA.map((name) => (
               <li key={name}>
@@ -129,6 +148,24 @@ function EntrevistaSeguroDefesoPage() {
             ))}
           </ul>
         </section>
+
+        <SeloFonte
+          className="mt-8"
+          atualizadoEm={REFERENCIAS_CONFERIDAS_EM}
+          fontes={[
+            ...(anterior
+              ? [
+                  {
+                    nome: `MTE — prazo das entrevistas do ciclo ${anterior.ciclo}`,
+                    url: anterior.fonte,
+                  },
+                ]
+              : []),
+            ...(anterior?.municipiosFonteUrl
+              ? [{ nome: "Fundacentro — municípios do programa", url: anterior.municipiosFonteUrl }]
+              : []),
+          ]}
+        />
       </main>
 
       <AquaCadastroBanner />
