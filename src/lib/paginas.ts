@@ -56,6 +56,12 @@ export const PAGINAS_DO_SITE: PaginaDoSite[] = [
     palavras: "anuncie anuncio propaganda publicidade orcamento empresa",
   },
   {
+    caminho: "/privacidade",
+    titulo: "Política de Privacidade",
+    resumo: "Como medimos as visitas do site.",
+    palavras: "privacidade cookies dados analytics medicao visitas",
+  },
+  {
     caminho: "/arquivo",
     titulo: "Notícias anteriores",
     resumo: "Matérias que já saíram da página inicial.",

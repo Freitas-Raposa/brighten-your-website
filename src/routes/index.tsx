@@ -475,6 +475,9 @@ function RadarDaPescaHome() {
             <Link to="/alertas" className="font-medium text-primary hover:underline">
               Receber avisos
             </Link>
+            <Link to="/privacidade" className="font-medium text-primary hover:underline">
+              Privacidade
+            </Link>
           </div>
           <p>
             {data.isLive
