@@ -15,7 +15,7 @@ export const HERO_IMAGE_URL =
 export const SITE_RESPONSAVEL = "Redação Radar da Pesca — UEPA/MA";
 
 /**
- * Tarefa 22 — Google Analytics 4. Fica vazio até o Edberto criar a propriedade
- * no Google Analytics e colar aqui o código "G-XXXXXXXXXX". Vazio = nada é carregado.
+ * Tarefa 22 — Google Analytics 4. Propriedade "Radar da Pesca" criada em 18/12/2026 na conta
+ * edbbertofreitas@gmail.com. Vazio = nada é carregado.
  */
-export const GA_MEASUREMENT_ID = "";
+export const GA_MEASUREMENT_ID = "G-M7RH0HD8RB";
