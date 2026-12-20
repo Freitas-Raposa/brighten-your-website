@@ -202,12 +202,6 @@ function RadarDaPescaHome() {
         <MinhaCidade />
         <nav aria-label="Atalhos" className="mt-4 mb-6 flex flex-wrap gap-2 text-sm font-semibold">
           <Link
-            to="/prazo"
-            className="rounded-full border border-primary bg-primary px-3 py-1.5 text-primary-foreground"
-          >
-            🗓️ Meu prazo do Seguro-Defeso
-          </Link>
-          <Link
             to="/busca"
             className="rounded-full border border-border bg-card px-3 py-1.5 text-primary"
           >
