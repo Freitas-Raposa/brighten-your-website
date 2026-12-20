@@ -186,3 +186,27 @@
     font-family: var(--font-display);
   }
 }
+
+/* Relógio da faixa "Meu prazo" (BannerPrazo): ponteiros girando */
+@keyframes relogio-girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.relogio-segundos,
+.relogio-minutos {
+  transform-box: view-box;
+  transform-origin: 24px 24px;
+}
+.relogio-segundos {
+  animation: relogio-girar 6s steps(60) infinite;
+}
+.relogio-minutos {
+  animation: relogio-girar 72s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .relogio-segundos,
+  .relogio-minutos {
+    animation: none;
+  }
+}

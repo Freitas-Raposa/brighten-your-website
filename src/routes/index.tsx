@@ -20,6 +20,7 @@ import { PropagandaSection } from "@/components/PropagandaSection";
 import { AnuncieAqui } from "@/components/AnuncieAqui";
 import { AjudaPescador } from "@/components/AjudaPescador";
 import { MinhaCidade } from "@/components/MinhaCidade";
+import { BannerPrazo } from "@/components/BannerPrazo";
 import { CompartilharWhatsApp } from "@/components/CompartilharWhatsApp";
 import { portariasQueryOptions } from "@/lib/portarias-query";
 import { explicacoesQueryOptions } from "@/lib/explicacao-query";
@@ -197,6 +198,7 @@ function RadarDaPescaHome() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+        <BannerPrazo />
         <MinhaCidade />
         <nav aria-label="Atalhos" className="mt-4 mb-6 flex flex-wrap gap-2 text-sm font-semibold">
           <Link
