@@ -5,6 +5,7 @@ import {
   splitRecentAndArchivedArticles,
   type NewsCategory,
 } from "./fishing-news";
+import { FEEDS_TEMAS_EXTRAS, ehSecaQueAfetaPesca, textoProprio, type TemaExtra } from "./fishing-news-temas";
 
 export type { NewsCategory };
 
@@ -20,6 +21,8 @@ export interface FishingArticle {
   sourceUrl?: string | undefined;
   /** true quando a matéria é de órgão público (gov.br, leg.br, Agência Gov...). */
   official?: boolean;
+  /** Seca no Norte/Nordeste ou reclamação de pescadores: título e resumo são do Radar. */
+  tema?: TemaExtra;
 }
 
 export interface FishingNewsResponse {
@@ -58,6 +61,8 @@ const BASE_FEEDS = [
   "https://news.google.com/rss/search?q=%22seguro-defeso%22+OR+%22pescador+artesanal%22+site%3Agov.br&hl=pt-BR&gl=BR&ceid=BR:pt-419",
   "https://news.google.com/rss/search?q=pesca+OR+pescador+OR+defeso+site%3Aagenciagov.ebc.com.br&hl=pt-BR&gl=BR&ceid=BR:pt-419",
   "https://news.google.com/rss/search?q=pesca+OR+pescador+OR+defeso+site%3Aleg.br&hl=pt-BR&gl=BR&ceid=BR:pt-419",
+  // Seca no Norte/Nordeste e reclamações de pescadores (19/12/2026)
+  ...FEEDS_TEMAS_EXTRAS,
 ];
 
 /**
@@ -246,7 +251,16 @@ const PALAVRAS_DA_PESCA: string[] = [
 /** A notícia é mesmo sobre pesca? Olha o título (e o resumo, quando ele não é o texto padrão). */
 export function isFishingArticle(article: Pick<FishingArticle, "title" | "summary">): boolean {
   const resumoReal = article.summary.startsWith("Matéria publicada por") ? "" : article.summary;
-  return hasAny(normalizeText(`${article.title} ${resumoReal}`), PALAVRAS_DA_PESCA);
+  const texto = `${article.title} ${resumoReal}`;
+  // Seca no Norte/Nordeste que afeta rio, navegação de ribeirinhos ou pescador também entra.
+  return hasAny(normalizeText(texto), PALAVRAS_DA_PESCA) || ehSecaQueAfetaPesca(texto);
+}
+
+/** Seca e reclamações de pescadores: troca título e resumo do veículo por texto próprio do Radar. */
+export function applyOwnText(article: FishingArticle): FishingArticle {
+  const proprio = textoProprio(article);
+  if (!proprio) return article;
+  return { ...article, title: proprio.title, summary: proprio.summary, tema: proprio.tema };
 }
 
 /** Chave para não repetir a mesma matéria vinda de buscas diferentes. */
@@ -297,7 +311,8 @@ export async function fetchFishingNews(): Promise<FishingNewsResponse> {
 
   const all = results.flatMap((result) => (result.status === "fulfilled" ? result.value : []));
   // Só entra o que fala de pesca (antes passava Covid, posse do presidente, etc.).
-  const fresh = selectFreshArticles(all.filter(isFishingArticle));
+  // A troca para texto próprio vem DEPOIS de tirar as repetidas (que usa o título original).
+  const fresh = selectFreshArticles(all.filter(isFishingArticle)).map(applyOwnText);
 
   // Antes cortava em 120 no total: com muita notícia nova, o arquivo (/arquivo) ficava vazio.
   // Agora guarda até 120 recentes E até 200 anteriores, separadas.
