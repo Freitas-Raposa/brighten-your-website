@@ -20,6 +20,12 @@ export const PAGINAS_DO_SITE: PaginaDoSite[] = [
     palavras: "entrevista fase presencial fundacentro cidades municipios maranhao",
   },
   {
+    caminho: "/prazo",
+    titulo: "Meu prazo do Seguro-Defeso",
+    resumo: "Escolha estado e cidade e veja quando o pedido abre e fecha.",
+    palavras: "prazo pedido seguro defeso quando pedir abre fecha dias faltam calculadora data",
+  },
+  {
     caminho: "/calendario-defesos",
     titulo: "Calendário dos defesos",
     resumo: "Defesos por estado e por mês, com a fonte oficial.",

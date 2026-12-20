@@ -17,8 +17,9 @@ import { Route as AnuncieRouteImport } from './routes/anuncie'
 import { Route as ArquivoRouteImport } from './routes/arquivo'
 import { Route as BuscaRouteImport } from './routes/busca'
 import { Route as CalendarioDefesosRouteImport } from './routes/calendario-defesos'
-import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as MapaEntrevistasRouteImport } from './routes/mapa-entrevistas'
+import { Route as PrazoRouteImport } from './routes/prazo'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as SeguroDefesoRouteImport } from './routes/seguro-defeso'
 import { Route as AlertasIndexRouteImport } from './routes/alertas.index'
 import { Route as AlertasCancelarRouteImport } from './routes/alertas.cancelar'
@@ -74,14 +75,19 @@ const CalendarioDefesosRoute = CalendarioDefesosRouteImport.update({
   path: '/calendario-defesos',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PrivacidadeRoute = PrivacidadeRouteImport.update({
-  id: '/privacidade',
-  path: '/privacidade',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const MapaEntrevistasRoute = MapaEntrevistasRouteImport.update({
   id: '/mapa-entrevistas',
   path: '/mapa-entrevistas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrazoRoute = PrazoRouteImport.update({
+  id: '/prazo',
+  path: '/prazo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SeguroDefesoRoute = SeguroDefesoRouteImport.update({
@@ -168,8 +174,9 @@ export interface FileRoutesByFullPath {
   '/arquivo': typeof ArquivoRoute
   '/busca': typeof BuscaRoute
   '/calendario-defesos': typeof CalendarioDefesosRoute
-  '/privacidade': typeof PrivacidadeRoute
   '/mapa-entrevistas': typeof MapaEntrevistasRoute
+  '/prazo': typeof PrazoRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/seguro-defeso': typeof SeguroDefesoRoute
   '/alertas/cancelar': typeof AlertasCancelarRoute
   '/api/alerta': typeof ApiAlertaRoute
@@ -194,8 +201,9 @@ export interface FileRoutesByTo {
   '/arquivo': typeof ArquivoRoute
   '/busca': typeof BuscaRoute
   '/calendario-defesos': typeof CalendarioDefesosRoute
-  '/privacidade': typeof PrivacidadeRoute
   '/mapa-entrevistas': typeof MapaEntrevistasRoute
+  '/prazo': typeof PrazoRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/seguro-defeso': typeof SeguroDefesoRoute
   '/alertas/cancelar': typeof AlertasCancelarRoute
   '/api/alerta': typeof ApiAlertaRoute
@@ -221,8 +229,9 @@ export interface FileRoutesById {
   '/arquivo': typeof ArquivoRoute
   '/busca': typeof BuscaRoute
   '/calendario-defesos': typeof CalendarioDefesosRoute
-  '/privacidade': typeof PrivacidadeRoute
   '/mapa-entrevistas': typeof MapaEntrevistasRoute
+  '/prazo': typeof PrazoRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/seguro-defeso': typeof SeguroDefesoRoute
   '/alertas/cancelar': typeof AlertasCancelarRoute
   '/api/alerta': typeof ApiAlertaRoute
@@ -249,8 +258,9 @@ export interface FileRouteTypes {
     | '/arquivo'
     | '/busca'
     | '/calendario-defesos'
-    | '/privacidade'
     | '/mapa-entrevistas'
+    | '/prazo'
+    | '/privacidade'
     | '/seguro-defeso'
     | '/alertas/cancelar'
     | '/api/alerta'
@@ -275,8 +285,9 @@ export interface FileRouteTypes {
     | '/arquivo'
     | '/busca'
     | '/calendario-defesos'
-    | '/privacidade'
     | '/mapa-entrevistas'
+    | '/prazo'
+    | '/privacidade'
     | '/seguro-defeso'
     | '/alertas/cancelar'
     | '/api/alerta'
@@ -301,8 +312,9 @@ export interface FileRouteTypes {
     | '/arquivo'
     | '/busca'
     | '/calendario-defesos'
-    | '/privacidade'
     | '/mapa-entrevistas'
+    | '/prazo'
+    | '/privacidade'
     | '/seguro-defeso'
     | '/alertas/cancelar'
     | '/api/alerta'
@@ -328,8 +340,9 @@ export interface RootRouteChildren {
   ArquivoRoute: typeof ArquivoRoute
   BuscaRoute: typeof BuscaRoute
   CalendarioDefesosRoute: typeof CalendarioDefesosRoute
-  PrivacidadeRoute: typeof PrivacidadeRoute
   MapaEntrevistasRoute: typeof MapaEntrevistasRoute
+  PrazoRoute: typeof PrazoRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
   SeguroDefesoRoute: typeof SeguroDefesoRoute
   AlertasCancelarRoute: typeof AlertasCancelarRoute
   ApiAlertaRoute: typeof ApiAlertaRoute
@@ -404,18 +417,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CalendarioDefesosRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/privacidade': {
-      id: '/privacidade'
-      path: '/privacidade'
-      fullPath: '/privacidade'
-      preLoaderRoute: typeof PrivacidadeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/mapa-entrevistas': {
       id: '/mapa-entrevistas'
       path: '/mapa-entrevistas'
       fullPath: '/mapa-entrevistas'
       preLoaderRoute: typeof MapaEntrevistasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prazo': {
+      id: '/prazo'
+      path: '/prazo'
+      fullPath: '/prazo'
+      preLoaderRoute: typeof PrazoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/seguro-defeso': {
@@ -528,8 +548,9 @@ const rootRouteChildren: RootRouteChildren = {
   ArquivoRoute: ArquivoRoute,
   BuscaRoute: BuscaRoute,
   CalendarioDefesosRoute: CalendarioDefesosRoute,
-  PrivacidadeRoute: PrivacidadeRoute,
   MapaEntrevistasRoute: MapaEntrevistasRoute,
+  PrazoRoute: PrazoRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
   SeguroDefesoRoute: SeguroDefesoRoute,
   AlertasCancelarRoute: AlertasCancelarRoute,
   ApiAlertaRoute: ApiAlertaRoute,

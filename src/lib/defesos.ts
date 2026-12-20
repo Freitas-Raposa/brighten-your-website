@@ -23,6 +23,10 @@ export interface Defeso {
   area: string;
   fonte: string;
   conferidoEm: string;
+  /** Espécies, como estão na planilha oficial do MPA. */
+  especies: string[];
+  /** Completa a frase "A pesca ___ volta a ser liberada" (ex.: "do camarão"). */
+  pesca: string;
 }
 
 const MPA_CAMARAO_75 =
@@ -39,6 +43,8 @@ export const DEFESOS: Defeso[] = [
     area: "Maranhão — pesca desembarcada artesanal",
     fonte: MPA_CAMARAO_75,
     conferidoEm: REFERENCIAS_CONFERIDAS_EM,
+    especies: ["Camarão-rosa", "Camarão-branco", "Camarão-sete-barbas"],
+    pesca: "do camarão",
   },
   {
     id: "camarao-ap-pa-pi",
@@ -50,6 +56,8 @@ export const DEFESOS: Defeso[] = [
     area: "Amapá, Pará e Piauí",
     fonte: PLANILHA_DEFESOS_PDF,
     conferidoEm: REFERENCIAS_CONFERIDAS_EM,
+    especies: ["Camarão-rosa", "Camarão-branco", "Camarão-sete-barbas"],
+    pesca: "do camarão",
   },
   {
     id: "piracema-ma",
@@ -61,6 +69,8 @@ export const DEFESOS: Defeso[] = [
     area: "Pindaré, Maracaçumé, Mearim, Itapecuru, Corda, Munim, Turiaçu, Flores, Balsas, Grajaú, lagos e açudes públicos",
     fonte: PLANILHA_DEFESOS_PDF,
     conferidoEm: REFERENCIAS_CONFERIDAS_EM,
+    especies: ["Todas as espécies dos rios e lagos"],
+    pesca: "nos rios e lagos",
   },
   {
     id: "piracema-parnaiba",
@@ -72,6 +82,8 @@ export const DEFESOS: Defeso[] = [
     area: "Maranhão, Piauí e Ceará",
     fonte: PLANILHA_DEFESOS_PDF,
     conferidoEm: REFERENCIAS_CONFERIDAS_EM,
+    especies: ["Todas as espécies do rio Parnaíba"],
+    pesca: "na bacia do Parnaíba",
   },
   {
     id: "piracema-tocantins",
@@ -83,6 +95,8 @@ export const DEFESOS: Defeso[] = [
     area: "GO, MT, TO, PA e MA",
     fonte: PLANILHA_DEFESOS_PDF,
     conferidoEm: REFERENCIAS_CONFERIDAS_EM,
+    especies: ["Todas as espécies dos rios Tocantins e Gurupi"],
+    pesca: "nos rios Tocantins e Gurupi",
   },
 ];
 

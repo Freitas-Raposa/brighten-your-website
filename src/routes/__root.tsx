@@ -61,6 +61,7 @@ const ATALHOS: [string, string][] = [
   ["/", "Página inicial — notícias da pesca"],
   ["/seguro-defeso", "Guia completo do Seguro-Defeso"],
   ["/entrevista-seguro-defeso", "Entrevista do Seguro-Defeso por cidade"],
+  ["/prazo", "Meu prazo do Seguro-Defeso"],
   ["/calendario-defesos", "Calendário dos defesos"],
 ];
 

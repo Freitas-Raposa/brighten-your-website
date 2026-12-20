@@ -158,6 +158,12 @@ function CalendarioPage() {
         </>
       )}
 
+      <p className="mt-6 rounded-2xl border border-primary bg-primary/5 p-4">
+        <Link to="/prazo" className="text-lg font-bold text-primary underline">
+          🗓️ Ver quantos dias faltam para pedir o seguro na sua cidade
+        </Link>
+      </p>
+
       <p className="mt-6">
         <Link to="/mapa-entrevistas" className="font-semibold text-primary underline">
           Ver o mapa das entrevistas no Maranhão
