@@ -5,7 +5,13 @@ import {
   splitRecentAndArchivedArticles,
   type NewsCategory,
 } from "./fishing-news";
-import { FEEDS_TEMAS_EXTRAS, ehSecaQueAfetaPesca, textoProprio, type TemaExtra } from "./fishing-news-temas";
+import {
+  FEEDS_TEMAS_EXTRAS,
+  detectarEstado,
+  ehSecaQueAfetaPesca,
+  textoProprio,
+  type TemaExtra,
+} from "./fishing-news-temas";
 
 export type { NewsCategory };
 
@@ -155,6 +161,14 @@ export function classifyCategory(text: string): Exclude<NewsCategory, "todas"> {
   ) {
     return "seguro_defeso";
   }
+  // Defeso sem portaria/decreto (ex.: "defeso do camarão começa no Amazonas") é assunto do
+  // pescador e vai para "Seguro-Defeso e RGP" (21/12/2026: o filtro aparecia com 0 itens).
+  if (
+    hasAny(t, ["defeso", "periodo de defeso", "piracema"]) &&
+    !hasAny(t, ["portaria", "portarias", "instrucao normativa", "decreto", "diario oficial"])
+  ) {
+    return "seguro_defeso";
+  }
   if (
     hasAny(t, [
       "portaria", "portarias", "instrucao normativa", "decreto", "diario oficial", "ministerio da pesca",
@@ -256,6 +270,46 @@ export function isFishingArticle(article: Pick<FishingArticle, "title" | "summar
   return hasAny(normalizeText(texto), PALAVRAS_DA_PESCA) || ehSecaQueAfetaPesca(texto);
 }
 
+/** Países e termos que mostram que a matéria é de fora do Brasil (sem acento). */
+const ESTRANGEIRO: string[] = [
+  "vietna", "vietname", "vietnam", "vietnamita", "vietnamitas", "china", "chines", "chinesa", "chineses",
+  "chile", "chileno", "chilena", "chilenos", "peruano", "peruana", "equador", "equatoriano", "noruega",
+  "noruegues", "norueguesa", "japao", "japones", "japonesa", "india", "indiano", "indonesia", "tailandia",
+  "filipinas", "bangladesh", "malasia", "taiwan", "coreia", "coreia do sul", "russia", "russo", "russa",
+  "estados unidos", "eua", "americano", "americana", "canada", "canadense", "mexico", "mexicano", "argentina",
+  "argentino", "uruguai", "uruguaio", "paraguai", "paraguaio", "bolivia", "colombia", "venezuela",
+  "portugal", "portugues", "portuguesa", "espanha", "espanhol", "espanhola", "franca", "frances", "francesa",
+  "italia", "italiano", "reino unido", "inglaterra", "escocia", "islandia", "dinamarca", "holanda",
+  "alemanha", "europa", "europeu", "europeia", "uniao europeia", "asia", "asiatico", "africa", "africano",
+  "angola", "mocambique", "marrocos", "senegal", "nigeria", "egito", "turquia", "australia",
+  "nova zelandia", "alasca", "antartida", "fao", "onu", "mundial", "internacional",
+];
+
+/** Sinais de que a matéria é do Brasil. */
+const DO_BRASIL: string[] = [
+  "brasil", "brasileiro", "brasileira", "brasileiros", "brasileiras", "ministerio da pesca", "mpa", "ibama",
+  "icmbio", "inss", "mte", "rgp", "seguro defeso", "pesqbrasil", "embrapa", "amazonia", "pantanal",
+  "nordeste", "sudeste", "camara dos deputados", "senado federal", "congresso nacional", "governo federal",
+  "colonia de pescadores", "colonia dos pescadores", "sindicato dos pescadores",
+];
+
+/**
+ * Notícia de fora do Brasil, sem ligação com a pesca brasileira? (21/12/2026: tilápia do Vietnã
+ * apareceu no destaque.) Fica de fora da lista, do arquivo e do destaque.
+ */
+export function ehEstrangeiraSemBrasil(
+  article: Pick<FishingArticle, "title" | "summary" | "sourceUrl" | "source" | "official">,
+): boolean {
+  const resumoReal = article.summary.startsWith("Matéria publicada por") ? "" : article.summary;
+  const original = `${article.title} ${resumoReal}`;
+  const t = normalizeText(original);
+  if (!hasAny(t, ESTRANGEIRO)) return false;
+  if (article.official) return false;
+  if (hasAny(t, DO_BRASIL)) return false;
+  if (detectarEstado(original)) return false;
+  return true;
+}
+
 /** Seca e reclamações de pescadores: troca título e resumo do veículo por texto próprio do Radar. */
 export function applyOwnText(article: FishingArticle): FishingArticle {
   const proprio = textoProprio(article);
@@ -312,7 +366,10 @@ export async function fetchFishingNews(): Promise<FishingNewsResponse> {
   const all = results.flatMap((result) => (result.status === "fulfilled" ? result.value : []));
   // Só entra o que fala de pesca (antes passava Covid, posse do presidente, etc.).
   // A troca para texto próprio vem DEPOIS de tirar as repetidas (que usa o título original).
-  const fresh = selectFreshArticles(all.filter(isFishingArticle)).map(applyOwnText);
+  // Notícia de outro país sem ligação com a pesca do Brasil também fica de fora (21/12/2026).
+  const fresh = selectFreshArticles(
+    all.filter((a) => isFishingArticle(a) && !ehEstrangeiraSemBrasil(a)),
+  ).map(applyOwnText);
 
   // Antes cortava em 120 no total: com muita notícia nova, o arquivo (/arquivo) ficava vazio.
   // Agora guarda até 120 recentes E até 200 anteriores, separadas.

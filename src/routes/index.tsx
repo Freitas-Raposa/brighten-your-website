@@ -30,6 +30,8 @@ import {
   CATEGORY_ORDER,
   FALLBACK_NEWS_DAYS,
   RECENT_NEWS_DAYS,
+  combinaComCategoria,
+  escolherDestaque,
   fishingNewsQueryOptions,
   formatPublishedDate,
   prioritizeArticles,
@@ -124,7 +126,7 @@ function RadarDaPescaHome() {
       : recent;
     const query = searchTerm.trim().toLowerCase();
     const filtered = pool.filter((article) => {
-      const matchesCategory = selectedCategory === "todas" || article.category === selectedCategory;
+      const matchesCategory = combinaComCategoria(article, selectedCategory);
       const matchesQuery =
         !query ||
         article.title.toLowerCase().includes(query) ||
@@ -139,8 +141,10 @@ function RadarDaPescaHome() {
     };
   }, [data.articles, selectedCategory, searchTerm]);
 
-  const featured = recentArticles[0];
-  const restArticles = recentArticles.slice(1);
+  // Destaque nunca é notícia da categoria "Brasil e Mundo".
+  const indiceDestaque = escolherDestaque(recentArticles);
+  const featured = indiceDestaque >= 0 ? recentArticles[indiceDestaque] : undefined;
+  const restArticles = recentArticles.filter((_, i) => i !== indiceDestaque);
 
   return (
     <div className="min-h-screen bg-background text-foreground">

@@ -77,6 +77,40 @@ export function prioritizeArticles<T extends { category: string; publishedAt: st
   });
 }
 
+const TERMOS_DEFESO_RGP = [
+  "defeso", "seguro defeso", "piracema", "rgp", "pesqbrasil", "carteira de pescador",
+  "carteira do pescador", "registro geral da pesca",
+];
+
+function temTermo(text: string, terms: string[]): boolean {
+  const t = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return terms.some((term) => {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "[\\s-]+");
+    return new RegExp(`(^|[^a-z0-9])${escaped}($|[^a-z0-9])`).test(t);
+  });
+}
+
+/**
+ * A notícia entra no filtro escolhido? "Seguro-Defeso e RGP" também pega toda notícia que
+ * fala de defeso, piracema ou RGP, mesmo que a etiqueta dela seja outra (Maranhão, Portarias...).
+ */
+export function combinaComCategoria(
+  article: { category: string; title: string; summary: string },
+  categoria: NewsCategory,
+): boolean {
+  if (categoria === "todas" || article.category === categoria) return true;
+  if (categoria === "seguro_defeso") {
+    return temTermo(`${article.title} ${article.summary}`, TERMOS_DEFESO_RGP);
+  }
+  return false;
+}
+
+/** Destaque do topo: a primeira notícia que não é da categoria "Brasil e Mundo". */
+export function escolherDestaque<T extends { category: string }>(articles: T[]): number {
+  const i = articles.findIndex((a) => a.category !== "mundo");
+  return i;
+}
+
 /** Ordem pura por data, da mais nova para a mais antiga. */
 export function sortNewestFirst<T extends { publishedAt: string }>(articles: T[]): T[] {
   return [...articles].sort(

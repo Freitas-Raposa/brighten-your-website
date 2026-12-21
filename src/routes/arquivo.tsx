@@ -7,6 +7,7 @@ import {
   CATEGORY_LABELS,
   CATEGORY_ORDER,
   RECENT_NEWS_DAYS,
+  combinaComCategoria,
   fishingNewsQueryOptions,
   formatPublishedDate,
   prioritizeArticles,
@@ -73,8 +74,7 @@ function ArquivoNoticiasPage() {
     const { archived } = splitRecentAndArchivedArticles(data.articles);
     const query = searchTerm.trim().toLowerCase();
     const filtered = archived.filter((article) => {
-      const matchesCategory =
-        selectedCategory === "todas" || article.category === selectedCategory;
+      const matchesCategory = combinaComCategoria(article, selectedCategory);
       const matchesQuery =
         !query ||
         article.title.toLowerCase().includes(query) ||
