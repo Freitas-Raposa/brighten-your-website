@@ -13,7 +13,7 @@ import {
 import { HERO_IMAGE_URL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const PAGE_URL = `${SITE_URL}/entrevista-seguro-defeso`;
-const PAGE_TITLE = `Entrevista do Seguro-Defeso no Maranhão: cidades, datas e normas — ${SITE_NAME}`;
+const PAGE_TITLE = `Entrevista do Seguro-Defeso — ${SITE_NAME}`;
 const PAGE_DESC =
   "Veja se vai ter entrevista do Seguro-Defeso na sua cidade do Maranhão: municípios de cada ciclo, datas de início e fim, editais da Fundacentro, normas do MTE e do Codefat, sempre com a fonte oficial.";
 

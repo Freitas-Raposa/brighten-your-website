@@ -22,7 +22,7 @@ import MUNICIPIOS from "@/lib/municipios-br.json";
 import { HERO_IMAGE_URL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const URL = `${SITE_URL}/prazo`;
-const TITULO = `Meu prazo do Seguro-Defeso — ${SITE_NAME}`;
+const TITULO = `Calculadora de prazo do Seguro-Defeso — ${SITE_NAME}`;
 const DESC =
   "Escolha o estado e a cidade e veja se o pedido do Seguro-Defeso já abriu, quantos dias faltam e o último dia para pedir.";
 

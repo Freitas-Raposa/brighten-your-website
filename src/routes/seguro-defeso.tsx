@@ -21,7 +21,7 @@ const ATUALIZADO_EM = "17/12/2026";
 const ATUALIZADO_ISO = "2026-12-17";
 
 const PAGE_URL = `${SITE_URL}/seguro-defeso`;
-const PAGE_TITLE = `Seguro-Defeso: quem tem direito, documentos, prazo para pedir e por que não recebi — ${SITE_NAME}`;
+const PAGE_TITLE = `Guia completo do Seguro-Defeso — ${SITE_NAME}`;
 const PAGE_DESC =
   "Guia completo do Seguro-Defeso do pescador artesanal: quem tem direito, documentos, valor, prazo para pedir pelo MTE, passo a passo, recurso e motivos de não recebimento. Atualizado em " +
   ATUALIZADO_EM +

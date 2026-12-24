@@ -4,8 +4,10 @@
  */
 export const SITE_URL = "https://radardapesca.aquadastro.online";
 export const SITE_NAME = "Radar da Pesca";
+/** Título completo: diferencia do outro site "Radar da Pesca", de pesca esportiva. */
+export const SITE_TITLE = `${SITE_NAME} — Seguro-Defeso, RGP e direitos do pescador artesanal`;
 export const SITE_DESCRIPTION =
-  "As principais notícias da pesca de todo o Brasil — Seguro-Defeso, RGP, portarias, piscicultura, pesca esportiva, rios e mar — reunidas em um só lugar, com destaque para o Maranhão.";
+  "Seguro-Defeso, RGP, portarias e notícias da pesca artesanal, com destaque para o Maranhão e cobertura de todo o Brasil.";
 
 /** Foto de capa publicada em endereço fixo, para o cartão de compartilhamento. */
 export const HERO_IMAGE_URL =

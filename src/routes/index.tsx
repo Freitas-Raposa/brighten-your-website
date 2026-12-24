@@ -38,9 +38,9 @@ import {
   splitRecentAndArchivedArticles,
   type NewsCategory,
 } from "@/lib/fishing-news";
-import { HERO_IMAGE_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { HERO_IMAGE_URL, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 
-const PAGE_TITLE = `${SITE_NAME} — Notícias de Pesca em um só lugar`;
+const PAGE_TITLE = SITE_TITLE;
 const CANONICAL_URL = `${SITE_URL}/`;
 
 export const Route = createFileRoute("/")({

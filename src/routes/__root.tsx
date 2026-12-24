@@ -13,7 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { MenuInferior } from "../components/MenuInferior";
-import { GA_MEASUREMENT_ID } from "../lib/site";
+import { GA_MEASUREMENT_ID, SITE_DESCRIPTION, SITE_TITLE } from "../lib/site";
 
 function NotFoundComponent() {
   // Tarefa 32 — página de erro amigável, com busca e atalhos
@@ -117,19 +117,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Radar da Pesca — Notícias de Pesca em um só lugar" },
-      {
-        name: "description",
-        content:
-          "Todas as notícias de pesca esportiva, rios, mar e legislação reunidas em um só lugar.",
-      },
+      { title: SITE_TITLE },
+      { name: "description", content: SITE_DESCRIPTION },
       { name: "author", content: "Radar da Pesca" },
-      { property: "og:title", content: "Radar da Pesca — Notícias de Pesca" },
-      {
-        property: "og:description",
-        content:
-          "Todas as notícias de pesca esportiva, rios, mar e legislação reunidas em um só lugar.",
-      },
+      { property: "og:title", content: SITE_TITLE },
+      { property: "og:description", content: SITE_DESCRIPTION },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#0e4a57" },
