@@ -2,6 +2,10 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { ligarRotina } from "./lib/listas.server";
+
+// Arquivo de notícias (25/12/2026): a cada 15 minutos guarda o que está no ar, com ou sem visita.
+if (import.meta.env.PROD) ligarRotina();
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;

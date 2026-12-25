@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-import { fetchFishingNews } from "./fishing-news.server";
+import { listaCapa } from "./listas.server";
 
 export const getFishingNews = createServerFn({ method: "GET" }).handler(async () => {
-  return fetchFishingNews();
+  return listaCapa();
 });

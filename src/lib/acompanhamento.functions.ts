@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { fetchAcompanhamento, fetchCidade } from "./acompanhamento.server";
+import { listaAcompanhamento, listaCidade } from "./listas.server";
 import { TOPICS, findMunicipioMA, type TopicId } from "./acompanhamento";
 
 export const getAcompanhamento = createServerFn({ method: "GET" })
@@ -7,7 +7,7 @@ export const getAcompanhamento = createServerFn({ method: "GET" })
     if (!TOPICS.some((t) => t.id === input?.topic)) throw new Error("Assunto inválido.");
     return { topic: input.topic };
   })
-  .handler(async ({ data }) => fetchAcompanhamento(data.topic));
+  .handler(async ({ data }) => listaAcompanhamento(data.topic));
 
 export const getCidade = createServerFn({ method: "GET" })
   .inputValidator((input: { city: string }) => {
@@ -15,4 +15,4 @@ export const getCidade = createServerFn({ method: "GET" })
     if (!city) throw new Error("Digite o nome de um município do Maranhão.");
     return { city };
   })
-  .handler(async ({ data }) => fetchCidade(data.city));
+  .handler(async ({ data }) => listaCidade(data.city));

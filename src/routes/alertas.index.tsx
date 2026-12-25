@@ -238,8 +238,8 @@ function AlertasPage() {
           {enviando ? "Enviando..." : "Quero receber os avisos"}
         </button>
         <p className="text-xs text-muted-foreground">
-          Guardamos só a cidade, o contato e a data da autorização, para mandar os avisos. Ao
-          cancelar, o contato é apagado.{" "}
+          Guardamos só o nome (se você informar), a cidade, o contato e a data da autorização, para
+          mandar os avisos. Ao cancelar, o contato é apagado.{" "}
           <Link to="/alertas/cancelar" search={{}} className="underline">
             Cancelar avisos
           </Link>

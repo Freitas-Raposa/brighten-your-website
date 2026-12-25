@@ -21,8 +21,8 @@ function PrivacidadePage() {
         <h1 className="font-display text-3xl font-bold">Política de Privacidade</h1>
 
         <p>
-          O Radar da Pesca reúne notícias oficiais sobre a pesca artesanal. Não pedimos cadastro,
-          nome, CPF nem qualquer documento para você usar o site.
+          O Radar da Pesca reúne notícias da pesca publicadas por órgãos oficiais e pela imprensa.
+          Para ler o site você não precisa de cadastro, e nunca pedimos CPF nem documento.
         </p>
 
         <section className="space-y-3">
@@ -41,8 +41,35 @@ function PrivacidadePage() {
         </section>
 
         <section className="space-y-3">
+          <h2 className="text-xl font-bold">Avisos e pedidos de anúncio</h2>
+          <p>
+            Só guardamos seus dados quando você mesmo preenche um formulário. Em “Receber avisos”
+            ficam o nome (se você informar), a cidade, o contato e a data da sua autorização, usados
+            apenas para mandar os avisos. Em “Anuncie aqui” ficam a empresa, o nome, o contato e a
+            mensagem, usados apenas para responder ao pedido.
+          </p>
+          <p>
+            Você pode cancelar os avisos quando quiser, e o nome e o contato são apagados na hora.
+            Também pode pedir para ver, corrigir ou apagar seus dados pelo WhatsApp abaixo.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="text-xl font-bold">Arquivo de notícias</h2>
+          <p>
+            Guardamos só o título, a fonte, as datas e o link de cada notícia, nunca a matéria
+            inteira nem a foto. Notícia comum fica por 6 meses. Publicação de órgão oficial fica sem
+            prazo, para consulta. Se uma notícia tiver erro ou citar você de forma indevida, peça a
+            correção ou a retirada pelo WhatsApp abaixo.
+          </p>
+        </section>
+
+        <section className="space-y-3">
           <h2 className="text-xl font-bold">O que não fazemos</h2>
-          <p>Não vendemos e não repassamos dados de visitantes para ninguém.</p>
+          <p>
+            Não vendemos seus dados. Fora a medição de visitas feita pelo Google, explicada acima,
+            não repassamos dados de visitantes para ninguém.
+          </p>
         </section>
 
         <section className="space-y-3">

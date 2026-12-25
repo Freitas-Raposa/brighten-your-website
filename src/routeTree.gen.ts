@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AdminArquivoRouteImport } from './routes/admin-arquivo'
 import { Route as AdminExplicacoesRouteImport } from './routes/admin-explicacoes'
 import { Route as AdminPedidosRouteImport } from './routes/admin-pedidos'
 import { Route as AnuncieRouteImport } from './routes/anuncie'
@@ -24,6 +25,7 @@ import { Route as SeguroDefesoRouteImport } from './routes/seguro-defeso'
 import { Route as AlertasIndexRouteImport } from './routes/alertas.index'
 import { Route as AlertasCancelarRouteImport } from './routes/alertas.cancelar'
 import { Route as ApiAlertaRouteImport } from './routes/api.alerta'
+import { Route as ApiArquivoRouteImport } from './routes/api.arquivo'
 import { Route as ApiExplicacaoRouteImport } from './routes/api.explicacao'
 import { Route as ApiOrcamentoRouteImport } from './routes/api.orcamento'
 import { Route as ApiPedidosRouteImport } from './routes/api.pedidos'
@@ -43,6 +45,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminArquivoRoute = AdminArquivoRouteImport.update({
+  id: '/admin-arquivo',
+  path: '/admin-arquivo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminExplicacoesRoute = AdminExplicacoesRouteImport.update({
@@ -110,6 +117,11 @@ const ApiAlertaRoute = ApiAlertaRouteImport.update({
   path: '/api/alerta',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiArquivoRoute = ApiArquivoRouteImport.update({
+  id: '/api/arquivo',
+  path: '/api/arquivo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiExplicacaoRoute = ApiExplicacaoRouteImport.update({
   id: '/api/explicacao',
   path: '/api/explicacao',
@@ -168,6 +180,7 @@ const MidiaArquivoRoute = MidiaArquivoRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/admin-arquivo': typeof AdminArquivoRoute
   '/admin-explicacoes': typeof AdminExplicacoesRoute
   '/admin-pedidos': typeof AdminPedidosRoute
   '/anuncie': typeof AnuncieRoute
@@ -180,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/seguro-defeso': typeof SeguroDefesoRoute
   '/alertas/cancelar': typeof AlertasCancelarRoute
   '/api/alerta': typeof ApiAlertaRoute
+  '/api/arquivo': typeof ApiArquivoRoute
   '/api/explicacao': typeof ApiExplicacaoRoute
   '/api/orcamento': typeof ApiOrcamentoRoute
   '/api/pedidos': typeof ApiPedidosRoute
@@ -195,6 +209,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/admin-arquivo': typeof AdminArquivoRoute
   '/admin-explicacoes': typeof AdminExplicacoesRoute
   '/admin-pedidos': typeof AdminPedidosRoute
   '/anuncie': typeof AnuncieRoute
@@ -207,6 +222,7 @@ export interface FileRoutesByTo {
   '/seguro-defeso': typeof SeguroDefesoRoute
   '/alertas/cancelar': typeof AlertasCancelarRoute
   '/api/alerta': typeof ApiAlertaRoute
+  '/api/arquivo': typeof ApiArquivoRoute
   '/api/explicacao': typeof ApiExplicacaoRoute
   '/api/orcamento': typeof ApiOrcamentoRoute
   '/api/pedidos': typeof ApiPedidosRoute
@@ -223,6 +239,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/admin-arquivo': typeof AdminArquivoRoute
   '/admin-explicacoes': typeof AdminExplicacoesRoute
   '/admin-pedidos': typeof AdminPedidosRoute
   '/anuncie': typeof AnuncieRoute
@@ -235,6 +252,7 @@ export interface FileRoutesById {
   '/seguro-defeso': typeof SeguroDefesoRoute
   '/alertas/cancelar': typeof AlertasCancelarRoute
   '/api/alerta': typeof ApiAlertaRoute
+  '/api/arquivo': typeof ApiArquivoRoute
   '/api/explicacao': typeof ApiExplicacaoRoute
   '/api/orcamento': typeof ApiOrcamentoRoute
   '/api/pedidos': typeof ApiPedidosRoute
@@ -252,6 +270,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/admin-arquivo'
     | '/admin-explicacoes'
     | '/admin-pedidos'
     | '/anuncie'
@@ -264,6 +283,7 @@ export interface FileRouteTypes {
     | '/seguro-defeso'
     | '/alertas/cancelar'
     | '/api/alerta'
+    | '/api/arquivo'
     | '/api/explicacao'
     | '/api/orcamento'
     | '/api/pedidos'
@@ -279,6 +299,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/admin-arquivo'
     | '/admin-explicacoes'
     | '/admin-pedidos'
     | '/anuncie'
@@ -291,6 +312,7 @@ export interface FileRouteTypes {
     | '/seguro-defeso'
     | '/alertas/cancelar'
     | '/api/alerta'
+    | '/api/arquivo'
     | '/api/explicacao'
     | '/api/orcamento'
     | '/api/pedidos'
@@ -306,6 +328,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/admin-arquivo'
     | '/admin-explicacoes'
     | '/admin-pedidos'
     | '/anuncie'
@@ -318,6 +341,7 @@ export interface FileRouteTypes {
     | '/seguro-defeso'
     | '/alertas/cancelar'
     | '/api/alerta'
+    | '/api/arquivo'
     | '/api/explicacao'
     | '/api/orcamento'
     | '/api/pedidos'
@@ -334,6 +358,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  AdminArquivoRoute: typeof AdminArquivoRoute
   AdminExplicacoesRoute: typeof AdminExplicacoesRoute
   AdminPedidosRoute: typeof AdminPedidosRoute
   AnuncieRoute: typeof AnuncieRoute
@@ -346,6 +371,7 @@ export interface RootRouteChildren {
   SeguroDefesoRoute: typeof SeguroDefesoRoute
   AlertasCancelarRoute: typeof AlertasCancelarRoute
   ApiAlertaRoute: typeof ApiAlertaRoute
+  ApiArquivoRoute: typeof ApiArquivoRoute
   ApiExplicacaoRoute: typeof ApiExplicacaoRoute
   ApiOrcamentoRoute: typeof ApiOrcamentoRoute
   ApiPedidosRoute: typeof ApiPedidosRoute
@@ -373,6 +399,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-arquivo': {
+      id: '/admin-arquivo'
+      path: '/admin-arquivo'
+      fullPath: '/admin-arquivo'
+      preLoaderRoute: typeof AdminArquivoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin-explicacoes': {
@@ -466,6 +499,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAlertaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/arquivo': {
+      id: '/api/arquivo'
+      path: '/api/arquivo'
+      fullPath: '/api/arquivo'
+      preLoaderRoute: typeof ApiArquivoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/explicacao': {
       id: '/api/explicacao'
       path: '/api/explicacao'
@@ -542,6 +582,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  AdminArquivoRoute: AdminArquivoRoute,
   AdminExplicacoesRoute: AdminExplicacoesRoute,
   AdminPedidosRoute: AdminPedidosRoute,
   AnuncieRoute: AnuncieRoute,
@@ -554,6 +595,7 @@ const rootRouteChildren: RootRouteChildren = {
   SeguroDefesoRoute: SeguroDefesoRoute,
   AlertasCancelarRoute: AlertasCancelarRoute,
   ApiAlertaRoute: ApiAlertaRoute,
+  ApiArquivoRoute: ApiArquivoRoute,
   ApiExplicacaoRoute: ApiExplicacaoRoute,
   ApiOrcamentoRoute: ApiOrcamentoRoute,
   ApiPedidosRoute: ApiPedidosRoute,

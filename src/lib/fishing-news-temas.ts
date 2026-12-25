@@ -117,8 +117,16 @@ export function ehSecaQueAfetaPesca(original: string): boolean {
 
 const PROTESTO = [
   "manifestacao", "manifestacoes", "protesto", "protestos", "protestam", "protestaram", "mobilizacao",
-  "mobilizam", "passeata", "bloqueio", "bloqueiam", "interditam", "ato publico", "fazem ato", "realizam ato",
+  "mobilizam", "passeata", "bloqueiam", "interditam", "ato publico", "fazem ato", "realizam ato",
   "ato de protesto", "acampamento",
+];
+/**
+ * Título que nega ou adia o fato: o Radar não monta texto próprio, para não afirmar o que não
+ * aconteceu ("bloqueio" também saiu da lista: bloqueio de benefício não é protesto).
+ */
+const NAO_ACONTECEU = [
+  "cancelado", "cancelada", "cancelam", "adiado", "adiada", "adiam", "suspendem", "desmente", "desmentem",
+  "nega", "negam", "falso", "falsa", "fake", "boato", "nao houve", "encerram", "encerrado", "encerrada",
 ];
 const COBRANCA = [
   "cobram", "cobra", "cobrou", "cobraram", "reclamam", "reclama", "reclamacao", "reclamacoes", "denunciam",
@@ -176,6 +184,8 @@ export function detectarReivindicacao(original: string): Reivindicacao | undefin
   const pescador = entidade || tem(t, ["pescador", "pescadores", "pescadora", "pescadoras", "marisqueiras", "marisqueiros"]);
   if (!pescador) return undefined;
 
+  if (tem(t, NAO_ACONTECEU)) return undefined;
+
   const assunto = ASSUNTOS.find((a) => tem(t, a.termos));
   const orgao = ORGAOS.find((o) => tem(t, o.termos));
 
@@ -199,10 +209,6 @@ function minuscula(text: string): string {
   return text.charAt(0).toLowerCase() + text.slice(1);
 }
 
-function maiuscula(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
 function rodape(fonte: string): string {
   return `Resumo do Radar da Pesca. A reportagem completa é de ${fonte}: abra o link para ler na fonte original.`;
 }
@@ -222,7 +228,7 @@ function textoSeca(original: string, fonte: string): TextoProprio {
   return {
     tema: "seca",
     title: `Seca ${onde}: ${juntar(efeitos.slice(0, 2))}`,
-    summary: `A seca ${onde} traz ${juntar(efeitos)}. ${rodape(fonte)}`,
+    summary: `Segundo ${fonte}, a seca ${onde} traz ${juntar(efeitos)}. ${rodape(fonte)}`,
   };
 }
 
@@ -263,7 +269,7 @@ function textoReivindicacao(r: Reivindicacao, original: string, fonte: string): 
   return {
     tema: "reivindicacao",
     title,
-    summary: `${maiuscula(frase)}. ${rodape(fonte)}`,
+    summary: `Segundo ${fonte}, ${frase}. ${rodape(fonte)}`,
   };
 }
 

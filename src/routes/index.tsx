@@ -22,6 +22,7 @@ import { AjudaPescador } from "@/components/AjudaPescador";
 import { MinhaCidade } from "@/components/MinhaCidade";
 import { BannerPrazo } from "@/components/BannerPrazo";
 import { CompartilharWhatsApp } from "@/components/CompartilharWhatsApp";
+import { SeloNaoConfirmada } from "@/components/SeloNoticia";
 import { portariasQueryOptions } from "@/lib/portarias-query";
 import { explicacoesQueryOptions } from "@/lib/explicacao-query";
 import { dataBR, type Explicacao } from "@/lib/explicacao";
@@ -116,8 +117,8 @@ function RadarDaPescaHome() {
   const [searchTerm, setSearchTerm] = useState("");
   const [verMais, setVerMais] = useState(false);
 
-  const { recentArticles, archivedCount, usingFallback } = useMemo(() => {
-    const { recent, archived } = splitRecentAndArchivedArticles(data.articles);
+  const { recentArticles, usingFallback } = useMemo(() => {
+    const { recent } = splitRecentAndArchivedArticles(data.articles);
     // Sem notícias nos últimos 3 dias: mostra só as de até 15 dias (nunca as de meses atrás).
     const fallbackCutoff = Date.now() - FALLBACK_NEWS_DAYS * 24 * 60 * 60 * 1000;
     const usingFallback = recent.length === 0;
@@ -136,7 +137,6 @@ function RadarDaPescaHome() {
     });
     return {
       recentArticles: prioritizeArticles(filtered),
-      archivedCount: archived.length,
       usingFallback,
     };
   }, [data.articles, selectedCategory, searchTerm]);
@@ -318,6 +318,7 @@ function RadarDaPescaHome() {
                     {CATEGORY_LABELS[featured.category]}
                   </span>
                   <span>{featured.source}</span>
+                  {featured.naoConfirmada && <SeloNaoConfirmada />}
                   {featured.official && (
                     <span className="rounded-full border border-primary/40 px-2 py-0.5 font-semibold text-primary">
                       Fonte oficial
@@ -413,27 +414,25 @@ function RadarDaPescaHome() {
         <AcompanhamentoDefeso />
         <PortariasSearch />
 
-        {archivedCount > 0 && (
-          <section
-            aria-label="Arquivo de notícias anteriores"
-            className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border border-border bg-card p-6 sm:flex-row sm:items-center"
+        <section
+          aria-label="Arquivo de notícias anteriores"
+          className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border border-border bg-card p-6 sm:flex-row sm:items-center"
+        >
+          <div>
+            <h2 className="text-lg font-bold text-card-foreground">Notícias anteriores</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              A página inicial mostra as atualizações dos últimos {RECENT_NEWS_DAYS} dias. Aqui
+              ficam guardadas todas as notícias que já passaram pelo Radar.
+            </p>
+          </div>
+          <Link
+            to="/arquivo"
+            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
           >
-            <div>
-              <h2 className="text-lg font-bold text-card-foreground">Notícias anteriores</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                A página inicial mostra as atualizações dos últimos {RECENT_NEWS_DAYS} dias. Acesse
-                aqui as matérias que ficaram para trás.
-              </p>
-            </div>
-            <Link
-              to="/arquivo"
-              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-            >
-              <History className="h-4 w-4" />
-              Ver notícias anteriores ({archivedCount})
-            </Link>
-          </section>
-        )}
+            <History className="h-4 w-4" />
+            Ver notícias anteriores
+          </Link>
+        </section>
 
         {/* Publicidade fica depois das notícias e da ajuda ao pescador. */}
         <div className="mt-12 border-t border-border pt-8">
@@ -448,11 +447,9 @@ function RadarDaPescaHome() {
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-3 px-4 py-6 pb-20 text-xs text-muted-foreground sm:flex-row sm:items-center sm:px-6 sm:pb-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <p className="font-medium text-foreground">Radar da Pesca</p>
-            {archivedCount > 0 && (
-              <Link to="/arquivo" className="font-medium text-primary hover:underline">
-                Notícias anteriores
-              </Link>
-            )}
+            <Link to="/arquivo" className="font-medium text-primary hover:underline">
+              Notícias anteriores
+            </Link>
             <a
               href={AQUACADASTRO_URL}
               target="_blank"
@@ -585,6 +582,11 @@ function NewsCard({ article, explicacao }: { article: Article; explicacao?: Expl
             </span>
             <span>{formatPublishedDate(article.publishedAt)}</span>
           </div>
+          {article.naoConfirmada && (
+            <div className="mt-2 text-xs">
+              <SeloNaoConfirmada />
+            </div>
+          )}
           <h3 className="mt-3 text-lg font-bold leading-snug text-card-foreground transition-colors group-hover:text-primary">
             {article.title}
           </h3>

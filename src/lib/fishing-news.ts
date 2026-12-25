@@ -105,9 +105,11 @@ export function combinaComCategoria(
   return false;
 }
 
-/** Destaque do topo: a primeira notícia que não é da categoria "Brasil e Mundo". */
-export function escolherDestaque<T extends { category: string }>(articles: T[]): number {
-  const i = articles.findIndex((a) => a.category !== "mundo");
+/** Destaque do topo: a primeira que não é "Brasil e Mundo" nem tem fonte não confirmada. */
+export function escolherDestaque<T extends { category: string; naoConfirmada?: true }>(
+  articles: T[],
+): number {
+  const i = articles.findIndex((a) => a.category !== "mundo" && !a.naoConfirmada);
   return i;
 }
 
@@ -130,7 +132,8 @@ export function isOfficialSource(sourceUrl: string | undefined, sourceName = "")
   if (sourceUrl) {
     try {
       const host = new URL(sourceUrl).hostname.toLowerCase();
-      if (
+      // Com endereço, só o domínio decide: um blog chamado "INSS Notícias" não é oficial.
+      return (
         host.endsWith(".gov.br") ||
         host === "gov.br" ||
         host.endsWith(".leg.br") ||
@@ -138,9 +141,7 @@ export function isOfficialSource(sourceUrl: string | undefined, sourceName = "")
         host.endsWith(".mp.br") ||
         host === "agenciagov.ebc.com.br" ||
         host === "agenciabrasil.ebc.com.br"
-      ) {
-        return true;
-      }
+      );
     } catch {
       // url inválida: segue para o nome
     }

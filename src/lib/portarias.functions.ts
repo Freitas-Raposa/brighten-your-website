@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { fetchPortarias } from "./portarias.server";
+import { listaPortarias } from "./listas.server";
 
 export const getPortarias = createServerFn({ method: "GET" })
   .inputValidator((input: { term: string }) => {
@@ -8,4 +8,4 @@ export const getPortarias = createServerFn({ method: "GET" })
     }
     return { term: input.term.trim() };
   })
-  .handler(async ({ data }) => fetchPortarias(data.term));
+  .handler(async ({ data }) => listaPortarias(data.term));

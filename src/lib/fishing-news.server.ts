@@ -29,12 +29,18 @@ export interface FishingArticle {
   official?: boolean;
   /** Seca no Norte/Nordeste ou reclamação de pescadores: título e resumo são do Radar. */
   tema?: TemaExtra;
+  /** Título publicado pela fonte, quando o Radar usa título próprio (só no servidor). */
+  tituloOriginal?: string;
+  /** O site da fonte não foi confirmado (arquivo de notícias, 25/12/2026). */
+  naoConfirmada?: true;
 }
 
 export interface FishingNewsResponse {
   articles: FishingArticle[];
   fetchedAt: string;
   isLive: boolean;
+  /** true quando quase todas as buscas responderam. */
+  completa: boolean;
 }
 
 const BASE_FEEDS = [
@@ -314,7 +320,13 @@ export function ehEstrangeiraSemBrasil(
 export function applyOwnText(article: FishingArticle): FishingArticle {
   const proprio = textoProprio(article);
   if (!proprio) return article;
-  return { ...article, title: proprio.title, summary: proprio.summary, tema: proprio.tema };
+  return {
+    ...article,
+    title: proprio.title,
+    summary: proprio.summary,
+    tema: proprio.tema,
+    tituloOriginal: article.title,
+  };
 }
 
 /** Chave para não repetir a mesma matéria vinda de buscas diferentes. */
@@ -381,5 +393,6 @@ export async function fetchFishingNews(): Promise<FishingNewsResponse> {
     articles,
     fetchedAt: new Date().toISOString(),
     isLive: results.some((result) => result.status === "fulfilled"),
+    completa: results.filter((r) => r.status === "fulfilled").length >= results.length * 0.95,
   };
 }
