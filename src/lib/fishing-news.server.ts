@@ -5,6 +5,7 @@ import {
   splitRecentAndArchivedArticles,
   type NewsCategory,
 } from "./fishing-news";
+import { foraDoAssunto } from "./fora-do-assunto";
 import {
   FEEDS_TEMAS_EXTRAS,
   detectarEstado,
@@ -288,7 +289,8 @@ const ESTRANGEIRO: string[] = [
   "italia", "italiano", "reino unido", "inglaterra", "escocia", "islandia", "dinamarca", "holanda",
   "alemanha", "europa", "europeu", "europeia", "uniao europeia", "asia", "asiatico", "africa", "africano",
   "angola", "mocambique", "marrocos", "senegal", "nigeria", "egito", "turquia", "australia",
-  "nova zelandia", "alasca", "antartida", "fao", "onu", "mundial", "internacional",
+  "nova zelandia", "alasca", "antartida", "artico", "quenia", "guine bissau", "cabo verde", "kerala", "cuanza",
+  "acores", "baleares", "menorca", "catalunha", "galiza", "generalitat", "mediterraneo", "fao", "onu", "mundial", "internacional",
 ];
 
 /** Sinais de que a matéria é do Brasil. */
@@ -314,6 +316,13 @@ export function ehEstrangeiraSemBrasil(
   if (hasAny(t, DO_BRASIL)) return false;
   if (detectarEstado(original)) return false;
   return true;
+}
+
+/** Não é da pesca brasileira: vale para todas as listas do Radar e para o arquivo. */
+export function ehDeFora(
+  article: Pick<FishingArticle, "title" | "summary" | "sourceUrl" | "source" | "official">,
+): boolean {
+  return foraDoAssunto(article) || ehEstrangeiraSemBrasil(article);
 }
 
 /** Seca e reclamações de pescadores: troca título e resumo do veículo por texto próprio do Radar. */
@@ -380,7 +389,7 @@ export async function fetchFishingNews(): Promise<FishingNewsResponse> {
   // A troca para texto próprio vem DEPOIS de tirar as repetidas (que usa o título original).
   // Notícia de outro país sem ligação com a pesca do Brasil também fica de fora (21/12/2026).
   const fresh = selectFreshArticles(
-    all.filter((a) => isFishingArticle(a) && !ehEstrangeiraSemBrasil(a)),
+    all.filter((a) => isFishingArticle(a) && !ehDeFora(a)),
   ).map(applyOwnText);
 
   // Antes cortava em 120 no total: com muita notícia nova, o arquivo (/arquivo) ficava vazio.

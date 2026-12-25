@@ -49,6 +49,8 @@ export interface DadosArquivo {
   itens: ItemArquivo[];
   sites: Record<string, SituacaoSite>;
   ultimaLimpeza: string;
+  /** Versão do filtro de assunto já passada nas notícias guardadas. */
+  filtro?: number;
 }
 
 /** O que vai para a página. */

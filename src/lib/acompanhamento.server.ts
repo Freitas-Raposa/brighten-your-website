@@ -1,4 +1,4 @@
-import { parseRssXml, dedupeKey, type FishingArticle } from "./fishing-news.server";
+import { parseRssXml, dedupeKey, ehDeFora, type FishingArticle } from "./fishing-news.server";
 import {
   TOPIC_MAX_AGE_DAYS,
   TOPIC_QUERIES,
@@ -44,6 +44,7 @@ export function cleanList(items: FishingArticle[], maxAgeDays: number, nowMs: nu
   const future = nowMs + 6 * 60 * 60 * 1000;
   const byKey = new Map<string, FishingArticle>();
   for (const item of items) {
+    if (ehDeFora(item)) continue;
     const time = Date.parse(item.publishedAt);
     if (Number.isNaN(time) || time < oldest || time > future) continue;
     const key = dedupeKey(item.title);

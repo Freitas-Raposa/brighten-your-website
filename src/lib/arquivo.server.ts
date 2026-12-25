@@ -8,7 +8,7 @@ import path from "node:path";
 import { randomBytes } from "node:crypto";
 import { conferirSenha, pastaMidia } from "./propaganda.server";
 import { isOfficialSource } from "./fishing-news";
-import type { FishingArticle } from "./fishing-news.server";
+import { ehDeFora, type FishingArticle } from "./fishing-news.server";
 import {
   DIAS_ENTRE_LIMPEZAS,
   FALHAS_PARA_MARCAR,
@@ -24,6 +24,8 @@ import {
 } from "./arquivo";
 
 const DIA_MS = 24 * 60 * 60 * 1000;
+/** Aumente este número quando mudar o filtro, para ele passar de novo nas guardadas. */
+const FILTRO_ATUAL = 1;
 const caminho = () => path.join(pastaMidia(), "noticias-arquivo.json");
 
 let memoria: { caminho: string; dados: DadosArquivo; indice: Indice } | null = null;
@@ -63,6 +65,20 @@ async function carregar(): Promise<DadosArquivo> {
     dados = await lerArquivo(`${local}.bak`).catch(() => null);
   }
   dados ??= { versao: 1, itens: [], sites: {}, ultimaLimpeza: new Date().toISOString() };
+  // Passa o filtro novo uma vez só: oculta (não apaga), e o painel pode mostrar de novo.
+  if ((dados.filtro ?? 0) < FILTRO_ATUAL) {
+    for (const i of dados.itens) {
+      const fora = ehDeFora({
+        title: i.tituloOriginal ?? i.titulo,
+        summary: "",
+        source: i.fonte,
+        sourceUrl: i.fonteUrl,
+        official: i.oficial,
+      });
+      if (fora) i.oculta = true;
+    }
+    dados.filtro = FILTRO_ATUAL;
+  }
   memoria = { caminho: local, dados, indice: indices(dados.itens) };
   return dados;
 }
