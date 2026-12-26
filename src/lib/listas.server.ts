@@ -7,6 +7,7 @@ import { fetchFishingNews, type FishingArticle } from "./fishing-news.server";
 import { fetchAcompanhamento, fetchCidade } from "./acompanhamento.server";
 import { fetchPortarias } from "./portarias.server";
 import { fetchLeisPesca } from "./leis.server";
+import { fetchBuscaPesca } from "./busca.server";
 import { TOPICS, type TopicId } from "./acompanhamento";
 import { splitRecentAndArchivedArticles } from "./fishing-news";
 import { aplicarArquivo, conferirSites, limpezaMensal, registrar } from "./arquivo.server";
@@ -102,6 +103,9 @@ export async function listaLeis(term?: string) {
   if (term) return comArquivo(await fetchLeisPesca(term));
   return listaSimples("leis", () => fetchLeisPesca());
 }
+
+/** Busca do site: não guarda, mas passa pela mesma conferência. */
+export const listaBusca = async (term: string) => comArquivo(await fetchBuscaPesca(term));
 
 /* ---------- rotina automática ---------- */
 

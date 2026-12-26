@@ -96,13 +96,15 @@ function PainelArquivoPage() {
   }
 
   const palavras = normalizarBusca(busca).split(" ").filter(Boolean);
-  const itens = dados.itens.filter((i) =>
-    palavras.every((p) => normalizarBusca(`${i.titulo} ${i.fonte}`).includes(p)),
-  );
+  const espera = (i: PainelArquivo["itens"][number]) => (i.motivo && !i.oculta ? 1 : 0);
+  const itens = dados.itens
+    .filter((i) => palavras.every((p) => normalizarBusca(`${i.titulo} ${i.fonte}`).includes(p)))
+    .sort((a, b) => espera(b) - espera(a));
   const numeros: [string, string][] = [
     ["Guardadas", dados.total.toLocaleString("pt-BR")],
     ["Oficiais", dados.oficiais.toLocaleString("pt-BR")],
     ["Não confirmadas", dados.naoConfirmadas.toLocaleString("pt-BR")],
+    ["Esperando conferência", dados.seguradas.toLocaleString("pt-BR")],
     ["Ocultas", dados.ocultas.toLocaleString("pt-BR")],
     ["Espaço usado", tamanho(dados.bytes)],
   ];
@@ -110,7 +112,7 @@ function PainelArquivoPage() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
       <h1 className="text-2xl font-bold">Arquivo de notícias</h1>
-      <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-6">
         {numeros.map(([nome, valor]) => (
           <div key={nome} className="rounded-xl border border-border bg-card p-3">
             <dt className="text-xs text-muted-foreground">{nome}</dt>
@@ -120,6 +122,10 @@ function PainelArquivoPage() {
       </dl>
       <p className="mt-4 text-sm text-muted-foreground">
         “Ocultar” tira a notícia do site inteiro, e você pode mostrar de novo quando quiser.
+      </p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        As que estão <strong>esperando conferência</strong> vêm primeiro e não aparecem no site.
+        Abra o link, confira na fonte oficial e só então toque em “Conferi, pode publicar”.
       </p>
       <input
         type="search"
@@ -145,7 +151,21 @@ function PainelArquivoPage() {
               {i.fonte} • {SELO[i.selo]} • guardada em {dataHora(i.guardadaEm)}
               {i.oculta && " • OCULTA"}
             </p>
+            {i.motivo && (
+              <p className="mt-2 rounded-lg bg-sunset/15 p-2 font-semibold">
+                Esperando conferência: {i.motivo}
+              </p>
+            )}
             <div className="mt-2 flex flex-wrap gap-2">
+              {(i.motivo || i.liberada) && (
+                <button
+                  type="button"
+                  onClick={() => void mudar(i.id, i.liberada ? "segurar" : "liberar")}
+                  className="rounded-full bg-primary px-3 py-1.5 font-semibold text-primary-foreground"
+                >
+                  {i.liberada ? "Segurar de novo" : "Conferi, pode publicar"}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => void mudar(i.id, i.oculta ? "mostrar" : "ocultar")}

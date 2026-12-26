@@ -6,6 +6,7 @@ import {
   type NewsCategory,
 } from "./fishing-news";
 import { foraDoAssunto } from "./fora-do-assunto";
+import { avisosAtivos } from "./avisos-radar";
 import {
   FEEDS_TEMAS_EXTRAS,
   detectarEstado,
@@ -394,7 +395,9 @@ export async function fetchFishingNews(): Promise<FishingNewsResponse> {
 
   // Antes cortava em 120 no total: com muita notícia nova, o arquivo (/arquivo) ficava vazio.
   // Agora guarda até 120 recentes E até 200 anteriores, separadas.
-  const { recent, archived } = splitRecentAndArchivedArticles(fresh);
+  const { recent, archived } = splitRecentAndArchivedArticles(
+    sortNewestFirst([...avisosAtivos(), ...fresh]),
+  );
   const articles = [...recent.slice(0, MAX_RECENT_ARTICLES), ...archived.slice(0, MAX_ARCHIVED_ARTICLES)];
 
   // Nada de notícia inventada: se a busca falhar, a página mostra que está sem notícias.

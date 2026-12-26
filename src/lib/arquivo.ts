@@ -3,6 +3,7 @@
  * Aqui ficam os tipos e as regras que servem no navegador e no servidor.
  */
 import { combinaComCategoria, type NewsCategory } from "./fishing-news";
+import { assuntoSensivel, motivoParaSegurar } from "./conferencia";
 
 /** Notícia comum fica 6 meses. A de órgão oficial não tem prazo. */
 export const MESES_GUARDA = 6;
@@ -36,6 +37,8 @@ export interface ItemArquivo {
   marcadaNaoConfirmada?: true;
   /** Retirada do site pelo painel (pedido de correção ou de retirada). */
   oculta?: true;
+  /** O Ed conferiu na fonte e liberou uma notícia que a regra tinha segurado. */
+  liberada?: true;
 }
 
 export interface SituacaoSite {
@@ -110,6 +113,16 @@ export function siteDaFonte(url: string | undefined): string | null {
   }
 }
 
+/** Motivo para a notícia guardada continuar fora do site, ou null quando ela pode aparecer. */
+export function motivoSegurada(item: ItemArquivo): string | null {
+  if (item.liberada) return null;
+  return motivoParaSegurar({
+    title: item.tituloOriginal ?? item.titulo,
+    official: item.oficial,
+    publishedAt: item.publicadoEm,
+  });
+}
+
 /** Não confirmada vem antes de oficial: nunca mostrar dúvida como se fosse oficial. */
 export function seloDoItem(item: ItemArquivo, sites: Record<string, SituacaoSite>): Selo {
   if (item.marcadaNaoConfirmada) return "nao_confirmada";
@@ -118,13 +131,15 @@ export function seloDoItem(item: ItemArquivo, sites: Record<string, SituacaoSite
   const situacao = sites[site];
   if (situacao && situacao.falhas >= FALHAS_PARA_MARCAR) return "nao_confirmada";
   if (item.oficial) return "oficial";
+  // Benefício, documento, entrevista ou portaria só pela imprensa: falta a confirmação oficial.
+  if (assuntoSensivel(item.tituloOriginal ?? item.titulo)) return "nao_confirmada";
   return situacao?.abriuEm ? "comum" : "em_conferencia";
 }
 
 export function filtrarArquivo(dados: DadosArquivo, filtro: FiltroArquivo): PaginaArquivo {
   const palavras = normalizarBusca(filtro.q).split(" ").filter(Boolean);
   const achados = dados.itens
-    .filter((i) => !i.oculta)
+    .filter((i) => !i.oculta && !motivoSegurada(i))
     .map((i) => ({ i, selo: seloDoItem(i, dados.sites) }))
     .filter(({ i, selo }) => {
       if (filtro.selo !== "todas" && selo !== filtro.selo) return false;

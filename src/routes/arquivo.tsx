@@ -275,8 +275,9 @@ function ArquivoNoticiasPage() {
           <p>
             <strong className="text-foreground">Fonte oficial</strong> é notícia de órgão público.{" "}
             <strong className="text-foreground">Fonte não confirmada</strong> quer dizer que o site
-            de origem não respondeu ou que a matéria não foi encontrada: não tome decisão só por
-            ela.
+            de origem não respondeu, que a matéria não foi encontrada ou que o assunto (benefício,
+            RGP, entrevista ou portaria) só saiu na imprensa: confira no órgão oficial antes de
+            decidir.
           </p>
           <p className="mt-2">
             As matérias são dos veículos citados; o Radar guarda só título, fonte, data e link. Viu

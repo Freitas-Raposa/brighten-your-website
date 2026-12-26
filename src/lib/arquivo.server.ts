@@ -8,6 +8,7 @@ import path from "node:path";
 import { randomBytes } from "node:crypto";
 import { conferirSenha, pastaMidia } from "./propaganda.server";
 import { isOfficialSource } from "./fishing-news";
+import { assuntoSensivel, motivoParaSegurar } from "./conferencia";
 import { ehDeFora, type FishingArticle } from "./fishing-news.server";
 import {
   DIAS_ENTRE_LIMPEZAS,
@@ -15,6 +16,7 @@ import {
   chaveTitulo,
   filtrarArquivo,
   limparAntigas,
+  motivoSegurada,
   seloDoItem,
   siteDaFonte,
   type DadosArquivo,
@@ -205,8 +207,15 @@ export async function aplicarArquivo(artigos: FishingArticle[]): Promise<Fishing
     const { tituloOriginal: _fora, ...limpo } = a;
     const item = indice.achar(a);
     if (item?.oculta) return [];
+    // Prazo de benefício sem conferência e título com defeito não vão para a tela.
+    const original = { ...a, title: a.tituloOriginal ?? a.title };
+    if (item ? motivoSegurada(item) : motivoParaSegurar(original)) return [];
     if (item && seloDoItem(item, dados.sites) === "nao_confirmada") {
       return [{ ...limpo, official: false, naoConfirmada: true as const }];
+    }
+    // Resultado de busca não fica guardado, mas leva o mesmo selo.
+    if (!item && !a.official && assuntoSensivel(original.title)) {
+      return [{ ...limpo, naoConfirmada: true as const }];
     }
     return [limpo];
   });
@@ -326,6 +335,7 @@ export interface PainelArquivo {
   oficiais: number;
   naoConfirmadas: number;
   ocultas: number;
+  seguradas: number;
   bytes: number;
   itens: {
     id: string;
@@ -336,6 +346,9 @@ export interface PainelArquivo {
     selo: string;
     marcada: boolean;
     oculta: boolean;
+    liberada: boolean;
+    /** Por que está fora do site, esperando conferência. */
+    motivo: string | null;
   }[];
 }
 
@@ -353,12 +366,15 @@ export async function painelArquivo(request: Request): Promise<Response> {
     selo: seloDoItem(i, dados.sites),
     marcada: i.marcadaNaoConfirmada === true,
     oculta: i.oculta === true,
+    liberada: i.liberada === true,
+    motivo: motivoSegurada(i),
   }));
   const corpo: PainelArquivo = {
     total: itens.length,
     oficiais: itens.filter((i) => i.selo === "oficial").length,
     naoConfirmadas: itens.filter((i) => i.selo === "nao_confirmada").length,
     ocultas: itens.filter((i) => i.oculta).length,
+    seguradas: itens.filter((i) => i.motivo && !i.oculta).length,
     bytes: tamanho?.size ?? 0,
     itens: itens.reverse(),
   };
@@ -380,6 +396,8 @@ export async function mudarItemArquivo(request: Request): Promise<Response> {
     else if (corpo?.acao === "mostrar") delete item.oculta;
     else if (corpo?.acao === "marcar") item.marcadaNaoConfirmada = true;
     else if (corpo?.acao === "desmarcar") delete item.marcadaNaoConfirmada;
+    else if (corpo?.acao === "liberar") item.liberada = true;
+    else if (corpo?.acao === "segurar") delete item.liberada;
     else return json({ erro: "Ação inválida." }, 400);
     await gravar(dados);
     return json({ ok: true });

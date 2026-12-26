@@ -21,6 +21,7 @@ import {
   type TopicId,
 } from "@/lib/acompanhamento";
 import { portariaAgeLabel } from "@/lib/portarias";
+import { SeloNaoConfirmada } from "@/components/SeloNoticia";
 
 type Article = {
   id: string;
@@ -30,6 +31,7 @@ type Article = {
   url: string;
   publishedAt: string;
   official?: boolean | undefined;
+  naoConfirmada?: true | undefined;
 };
 
 function dataPublicacao(iso: string) {
@@ -57,6 +59,7 @@ export function ListaNoticias({ articles }: { articles: Article[] }) {
               {dataPublicacao(article.publishedAt)}
             </time>
             <span className="text-muted-foreground">{portariaAgeLabel(article.publishedAt)}</span>
+            {article.naoConfirmada && <SeloNaoConfirmada />}
             {article.official && (
               <span className="rounded-full border border-primary/40 px-2 py-0.5 font-semibold text-primary">Fonte oficial</span>
             )}

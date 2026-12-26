@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { fetchBuscaPesca } from "./busca.server";
+import { listaBusca } from "./listas.server";
 
 export const getBuscaPesca = createServerFn({ method: "GET" })
   .inputValidator((input: { term: string }) => {
@@ -8,4 +8,4 @@ export const getBuscaPesca = createServerFn({ method: "GET" })
     }
     return { term: input.term.trim() };
   })
-  .handler(async ({ data }) => fetchBuscaPesca(data.term));
+  .handler(async ({ data }) => listaBusca(data.term));

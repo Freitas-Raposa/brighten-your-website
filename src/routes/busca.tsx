@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, FileText, MapPin, Search } from "lucide-react";
+import { SeloNaoConfirmada } from "@/components/SeloNoticia";
 import { CompartilharWhatsApp } from "@/components/CompartilharWhatsApp";
 import { metaPagina, PaginaSimples } from "@/components/PaginaSimples";
 import { MUNICIPIOS_MA, citySlug, mentionsCity, normalizeCity } from "@/lib/acompanhamento";
@@ -262,6 +263,11 @@ function BuscaPage() {
                   {a.official && " • Fonte oficial"} • {formatPublishedDate(a.publishedAt)} •{" "}
                   {a.source}
                 </p>
+                {a.naoConfirmada && (
+                  <p className="mt-2 text-xs">
+                    <SeloNaoConfirmada />
+                  </p>
+                )}
                 <a
                   href={a.url}
                   target="_blank"

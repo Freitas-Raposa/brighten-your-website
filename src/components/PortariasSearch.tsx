@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowUpRight, FileText, LoaderCircle, RefreshCw, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SeloNaoConfirmada } from "@/components/SeloNoticia";
 import { portariasQueryOptions } from "@/lib/portarias-query";
 import { buscaPescaQueryOptions } from "@/lib/busca-query";
 import { DICAS_BUSCA, buscaGoogleUrl, sugestoesDeBusca } from "@/lib/busca";
@@ -72,6 +73,8 @@ export function PortariasSearch() {
                     Divulgada em {publicationDate(article.publishedAt)}
                   </time>
                   <span className="text-muted-foreground">{portariaAgeLabel(article.publishedAt)}</span>
+                  {article.naoConfirmada && <SeloNaoConfirmada />}
+                  {article.official && <span className="rounded-full border border-primary/40 px-2 py-0.5 font-semibold text-primary">Fonte oficial</span>}
                 </div>
                 <p className="mt-2 text-xs text-muted-foreground">{article.source}</p>
                 <h4 className="mt-1 break-words text-base font-semibold leading-snug group-hover:text-primary">{article.title}</h4>
@@ -125,6 +128,7 @@ export function PortariasSearch() {
                           {publicationDate(article.publishedAt)}
                         </time>
                         <span className="text-muted-foreground">{portariaAgeLabel(article.publishedAt)}</span>
+                        {article.naoConfirmada && <SeloNaoConfirmada />}
                         {article.official && <span className="rounded-full border border-primary/40 px-2 py-0.5 font-semibold text-primary">Fonte oficial</span>}
                       </div>
                       <p className="mt-2 text-xs text-muted-foreground">{article.source}</p>
