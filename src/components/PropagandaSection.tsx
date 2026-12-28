@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, Play, X, ZoomIn } from "lucide-react";
 
+import { BannerCanal } from "@/components/BannerCanal";
 import { urlDaMidia, type Propaganda } from "@/lib/propaganda";
 
 export const propagandaQueryOptions = {
@@ -15,13 +16,13 @@ export const propagandaQueryOptions = {
   staleTime: 5 * 60 * 1000,
 } as const;
 
-/** Área de propagandas da página inicial. Some sozinha quando não há nada enviado. */
+/** Área de propagandas da página inicial: as enviadas pelo painel e, por último, o banner do canal. */
 export function PropagandaSection() {
-  const { data } = useQuery(propagandaQueryOptions);
+  const { data, isPending } = useQuery(propagandaQueryOptions);
   const [aberta, setAberta] = useState<Propaganda | null>(null);
   const [videoAberto, setVideoAberto] = useState<Propaganda | null>(null);
   const itens = data ?? [];
-  if (itens.length === 0) return null;
+  if (isPending) return null; // espera a lista, para o banner não pular de lugar
 
   const videos = itens.filter((p) => p.tipo === "video");
   const imagens = itens.filter((p) => p.tipo === "imagem");
@@ -30,56 +31,55 @@ export function PropagandaSection() {
     <section aria-label="Propaganda" className="mb-10 border-b border-border pb-10">
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Publicidade</p>
 
-      {(imagens.length > 0 || videos.length > 0) && (
-        <div className="mt-5 grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {videos.map((v) => (
-            <figure key={v.id} className="overflow-hidden rounded-2xl border border-border bg-card">
-              <button
-                type="button"
-                onClick={() => setVideoAberto(v)}
-                onContextMenu={bloquear}
-                aria-label={`Assistir: ${v.titulo || "vídeo"}`}
-                className="group relative block aspect-video w-full overflow-hidden bg-black"
-              >
-                <video
-                  src={`${urlDaMidia(v)}#t=1`}
-                  muted
-                  playsInline
-                  preload="metadata"
-                  tabIndex={-1}
-                  className="pointer-events-none h-full w-full object-cover"
-                />
-                <span className="absolute inset-0 flex items-center justify-center bg-black/25 transition-colors group-hover:bg-black/10">
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-primary shadow-lg transition-transform group-hover:scale-110">
-                    <Play className="ml-1 h-8 w-8 fill-current" />
-                  </span>
+      <div className="mt-5 grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {videos.map((v) => (
+          <figure key={v.id} className="overflow-hidden rounded-2xl border border-border bg-card">
+            <button
+              type="button"
+              onClick={() => setVideoAberto(v)}
+              onContextMenu={bloquear}
+              aria-label={`Assistir: ${v.titulo || "vídeo"}`}
+              className="group relative block aspect-video w-full overflow-hidden bg-black"
+            >
+              <video
+                src={`${urlDaMidia(v)}#t=1`}
+                muted
+                playsInline
+                preload="metadata"
+                tabIndex={-1}
+                className="pointer-events-none h-full w-full object-cover"
+              />
+              <span className="absolute inset-0 flex items-center justify-center bg-black/25 transition-colors group-hover:bg-black/10">
+                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-primary shadow-lg transition-transform group-hover:scale-110">
+                  <Play className="ml-1 h-8 w-8 fill-current" />
                 </span>
-                <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white">
-                  Assistir vídeo
-                </span>
-              </button>
-              {(v.titulo || v.link) && <Legenda item={v} />}
-            </figure>
-          ))}
-          {imagens.map((img) => (
-            <figure key={img.id} className="overflow-hidden rounded-2xl border border-border bg-card">
-              <button
-                type="button"
-                onClick={() => setAberta(img)}
-                onContextMenu={bloquear}
-                aria-label={`Ver maior: ${img.titulo || "propaganda"}`}
-                className="group relative block w-full cursor-zoom-in"
-              >
-                <ImagemProtegida item={img} className="h-auto w-full bg-muted object-contain" />
-                <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white opacity-90">
-                  <ZoomIn className="h-3.5 w-3.5" /> Ver maior
-                </span>
-              </button>
-              {(img.titulo || img.link) && <Legenda item={img} />}
-            </figure>
-          ))}
-        </div>
-      )}
+              </span>
+              <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white">
+                Assistir vídeo
+              </span>
+            </button>
+            {(v.titulo || v.link) && <Legenda item={v} />}
+          </figure>
+        ))}
+        {imagens.map((img) => (
+          <figure key={img.id} className="overflow-hidden rounded-2xl border border-border bg-card">
+            <button
+              type="button"
+              onClick={() => setAberta(img)}
+              onContextMenu={bloquear}
+              aria-label={`Ver maior: ${img.titulo || "propaganda"}`}
+              className="group relative block w-full cursor-zoom-in"
+            >
+              <ImagemProtegida item={img} className="h-auto w-full bg-muted object-contain" />
+              <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white opacity-90">
+                <ZoomIn className="h-3.5 w-3.5" /> Ver maior
+              </span>
+            </button>
+            {(img.titulo || img.link) && <Legenda item={img} />}
+          </figure>
+        ))}
+        <BannerCanal />
+      </div>
 
       {aberta && <VisualizadorImagem item={aberta} aoFechar={() => setAberta(null)} />}
       {videoAberto && <VisualizadorVideo item={videoAberto} aoFechar={() => setVideoAberto(null)} />}
