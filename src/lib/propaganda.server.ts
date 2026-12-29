@@ -13,6 +13,7 @@ import {
   validarEnvio,
   type Propaganda,
 } from "./propaganda";
+import { ipDe } from "./protecao.server";
 
 /** Pasta fora do contêiner (volume do Docker), para os arquivos sobreviverem a cada atualização. */
 export function pastaMidia(): string {
@@ -51,14 +52,6 @@ const tentativas = new Map<string, { erros: number; ate: number }>();
 const MAX_ERROS = 8;
 const BLOQUEIO_MS = 15 * 60 * 1000;
 
-function ipDe(request: Request): string {
-  return (
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "local"
-  );
-}
-
 function igual(a: string, b: string): boolean {
   const ha = createHash("sha256").update(a).digest();
   const hb = createHash("sha256").update(b).digest();
@@ -80,6 +73,9 @@ export function conferirSenha(request: Request): Response | null {
   const senha = request.headers.get("x-senha") ?? "";
   if (!senha || !igual(senha, senhaCerta)) {
     const erros = reg && reg.ate > agora ? reg.erros + 1 : 1;
+    if (tentativas.size > 1000) {
+      for (const [k, v] of tentativas) if (v.ate <= agora) tentativas.delete(k);
+    }
     tentativas.set(ip, { erros, ate: agora + BLOQUEIO_MS });
     return json({ erro: "Senha errada." }, 401);
   }

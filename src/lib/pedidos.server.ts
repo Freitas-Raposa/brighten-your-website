@@ -6,6 +6,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
 import { conferirSenha, pastaMidia } from "./propaganda.server";
+import { ipDe, lerJsonLimitado } from "./protecao.server";
 import {
   TEXTO_AUTORIZACAO,
   validarAlerta,
@@ -50,11 +51,12 @@ async function gravar(nome: string, lista: unknown[]): Promise<void> {
 /* ---------- limite simples de envios por IP ---------- */
 const envios = new Map<string, number[]>();
 function excedeuLimite(request: Request): boolean {
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "local";
+  const ip = ipDe(request);
   const agora = Date.now();
+  // Esquece quem não envia há mais de 1 hora, para a memória não crescer sem parar.
+  if (envios.size > 1000) {
+    for (const [k, v] of envios) if (agora - (v.at(-1) ?? 0) > 60 * 60 * 1000) envios.delete(k);
+  }
   const lista = (envios.get(ip) ?? []).filter((t) => agora - t < 60 * 60 * 1000);
   if (lista.length >= 10) return true;
   lista.push(agora);
@@ -62,21 +64,12 @@ function excedeuLimite(request: Request): boolean {
   return false;
 }
 
-async function lerCorpo(request: Request): Promise<Record<string, unknown> | null> {
-  try {
-    const v = (await request.json()) as unknown;
-    return v && typeof v === "object" ? (v as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
-}
-
 const novoId = () => `${Date.now().toString(36)}-${randomBytes(4).toString("hex")}`;
 
 /* ---------- Tarefa 29: avisos ---------- */
 
 export async function inscreverAlerta(request: Request): Promise<Response> {
-  const dados = await lerCorpo(request);
+  const dados = await lerJsonLimitado(request);
   if (!dados) return json({ erro: "Não foi possível ler o pedido." }, 400);
   if (dados["site"]) return json({ ok: true }); // campo-isca: robô
   if (excedeuLimite(request))
@@ -104,7 +97,7 @@ export async function inscreverAlerta(request: Request): Promise<Response> {
 }
 
 export async function cancelarAlerta(request: Request): Promise<Response> {
-  const dados = await lerCorpo(request);
+  const dados = await lerJsonLimitado(request);
   const token = String(dados?.["token"] ?? "");
   if (!/^[a-f0-9]{32}$/.test(token)) return json({ erro: "Link de cancelamento inválido." }, 400);
   const achou = await emFila(async () => {
@@ -126,7 +119,7 @@ export async function cancelarAlerta(request: Request): Promise<Response> {
 /* ---------- Tarefa 31: pedidos de orçamento ---------- */
 
 export async function pedirOrcamento(request: Request): Promise<Response> {
-  const dados = await lerCorpo(request);
+  const dados = await lerJsonLimitado(request);
   if (!dados) return json({ erro: "Não foi possível ler o pedido." }, 400);
   if (dados["site"]) return json({ ok: true });
   if (excedeuLimite(request))
